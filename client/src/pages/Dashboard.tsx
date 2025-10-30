@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import AppSidebar from "@/components/AppSidebar";
 import ThemeToggle from "@/components/ThemeToggle";
-import StatCard from "@/components/StatCard";
 import CaseListWidget from "@/components/CaseListWidget";
 import CalendarWidget from "@/components/CalendarWidget";
 import ActivityFeed from "@/components/ActivityFeed";
@@ -13,17 +12,9 @@ import QuickActionsPanel from "@/components/QuickActionsPanel";
 import AttorneyPerformance from "@/components/AttorneyPerformance";
 import WinRateChart from "@/components/WinRateChart";
 import MonthlyCasesCard from "@/components/MonthlyCasesCard";
-import { Briefcase, Clock, AlertCircle, TrendingUp } from "lucide-react";
 
 export default function Dashboard() {
   // TODO: remove mock functionality - replace with real data from backend
-  const mockStats = [
-    { title: "활성 사건", value: 127, icon: Briefcase, trend: { value: "12% 증가", isPositive: true } },
-    { title: "이번 달 사건", value: 34, icon: TrendingUp, trend: { value: "8건 증가", isPositive: true } },
-    { title: "긴급 마감", value: 8, icon: AlertCircle },
-    { title: "승소율", value: "87.5%", icon: TrendingUp, trend: { value: "2.3% 증가", isPositive: true } },
-  ];
-
   const mockCases = [
     {
       id: "1",
@@ -173,12 +164,6 @@ export default function Dashboard() {
               <div>
                 <h1 className="text-2xl font-bold mb-1">대시보드</h1>
                 <p className="text-sm text-muted-foreground">법무법인 해일 그룹웨어</p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {mockStats.map((stat, index) => (
-                  <StatCard key={index} {...stat} />
-                ))}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
