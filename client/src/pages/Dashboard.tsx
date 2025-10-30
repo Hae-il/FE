@@ -5,55 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import AppSidebar from "@/components/AppSidebar";
 import ThemeToggle from "@/components/ThemeToggle";
-import CaseListWidget from "@/components/CaseListWidget";
 import CalendarWidget from "@/components/CalendarWidget";
 import ActivityFeed from "@/components/ActivityFeed";
-import QuickActionsPanel from "@/components/QuickActionsPanel";
 import AttorneyPerformance from "@/components/AttorneyPerformance";
 import WinRateChart from "@/components/WinRateChart";
 import MonthlyCasesCard from "@/components/MonthlyCasesCard";
 
 export default function Dashboard() {
   // TODO: remove mock functionality - replace with real data from backend
-  const mockCases = [
-    {
-      id: "1",
-      caseNumber: "2024-001",
-      clientName: "김철수",
-      caseType: "차량 대 차량 사고",
-      status: "활성",
-      assignedAttorney: "박지민",
-      nextAction: "증거서류 제출"
-    },
-    {
-      id: "2",
-      caseNumber: "2024-002",
-      clientName: "이영희",
-      caseType: "보행자 사고",
-      status: "법정진행",
-      assignedAttorney: "최수현",
-      nextAction: "법정 출석"
-    },
-    {
-      id: "3",
-      caseNumber: "2024-015",
-      clientName: "박민수",
-      caseType: "오토바이 사고",
-      status: "합의",
-      assignedAttorney: "정유진",
-      nextAction: "합의서 작성"
-    },
-    {
-      id: "4",
-      caseNumber: "2024-018",
-      clientName: "최정희",
-      caseType: "차량 대 차량 사고",
-      status: "대기",
-      assignedAttorney: "김동욱",
-      nextAction: "보험사 연락"
-    },
-  ];
-
   const mockCourtDates = [
     {
       id: "1",
@@ -176,25 +135,6 @@ export default function Dashboard() {
                   courtDates={mockCourtDates}
                   onViewCalendar={() => console.log('View calendar')}
                 />
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2">
-                  <CaseListWidget 
-                    cases={mockCases}
-                    onViewAll={() => console.log('View all cases')}
-                  />
-                </div>
-                <div>
-                  <QuickActionsPanel 
-                    onNewCase={() => console.log('New case')}
-                    onSearchCases={() => console.log('Search cases')}
-                    onUploadDocument={() => console.log('Upload document')}
-                    onClientPortal={() => console.log('Client portal')}
-                    onGenerateReport={() => console.log('Generate report')}
-                    onTeamDirectory={() => console.log('Team directory')}
-                  />
-                </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
