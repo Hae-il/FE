@@ -25,7 +25,7 @@ export default function LoginForm({ onLogin }: LoginFormProps) {
           <div className="w-16 h-16 rounded-lg bg-primary flex items-center justify-center mb-4">
             <Scale className="w-9 h-9 text-primary-foreground" />
           </div>
-          <h1 className="text-2xl font-bold mb-2">법무법인 정도</h1>
+          <h1 className="text-2xl font-bold mb-2">법무법인 해일</h1>
           <p className="text-sm text-muted-foreground">교통사고 전문 그룹웨어</p>
         </div>
 

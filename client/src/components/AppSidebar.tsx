@@ -61,7 +61,7 @@ export default function AppSidebar({ currentPath = "/", userName = "박지민", 
             <Scale className="w-5 h-5 text-primary-foreground" />
           </div>
           <div>
-            <h2 className="font-bold text-base">법무법인 정도</h2>
+            <h2 className="font-bold text-base">법무법인 해일</h2>
             <p className="text-xs text-muted-foreground">교통사고 전문</p>
           </div>
         </div>

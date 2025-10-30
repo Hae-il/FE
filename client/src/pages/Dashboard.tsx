@@ -11,6 +11,8 @@ import CalendarWidget from "@/components/CalendarWidget";
 import ActivityFeed from "@/components/ActivityFeed";
 import QuickActionsPanel from "@/components/QuickActionsPanel";
 import AttorneyPerformance from "@/components/AttorneyPerformance";
+import WinRateChart from "@/components/WinRateChart";
+import MonthlyCasesCard from "@/components/MonthlyCasesCard";
 import { Briefcase, Clock, AlertCircle, TrendingUp } from "lucide-react";
 
 export default function Dashboard() {
@@ -170,13 +172,25 @@ export default function Dashboard() {
             <div className="max-w-7xl mx-auto space-y-6">
               <div>
                 <h1 className="text-2xl font-bold mb-1">대시보드</h1>
-                <p className="text-sm text-muted-foreground">법무법인 정도 그룹웨어</p>
+                <p className="text-sm text-muted-foreground">법무법인 해일 그룹웨어</p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {mockStats.map((stat, index) => (
                   <StatCard key={index} {...stat} />
                 ))}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <MonthlyCasesCard 
+                  count={24}
+                  trend={{ value: "지난 달 대비 8건 증가", isPositive: true }}
+                />
+                <WinRateChart winRate={87.5} />
+                <CalendarWidget 
+                  courtDates={mockCourtDates}
+                  onViewCalendar={() => console.log('View calendar')}
+                />
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -187,29 +201,24 @@ export default function Dashboard() {
                   />
                 </div>
                 <div>
-                  <CalendarWidget 
-                    courtDates={mockCourtDates}
-                    onViewCalendar={() => console.log('View calendar')}
+                  <QuickActionsPanel 
+                    onNewCase={() => console.log('New case')}
+                    onSearchCases={() => console.log('Search cases')}
+                    onUploadDocument={() => console.log('Upload document')}
+                    onClientPortal={() => console.log('Client portal')}
+                    onGenerateReport={() => console.log('Generate report')}
+                    onTeamDirectory={() => console.log('Team directory')}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <ActivityFeed activities={mockActivities} />
-                <QuickActionsPanel 
-                  onNewCase={() => console.log('New case')}
-                  onSearchCases={() => console.log('Search cases')}
-                  onUploadDocument={() => console.log('Upload document')}
-                  onClientPortal={() => console.log('Client portal')}
-                  onGenerateReport={() => console.log('Generate report')}
-                  onTeamDirectory={() => console.log('Team directory')}
+                <AttorneyPerformance 
+                  metrics={mockPerformanceMetrics}
+                  monthlyData={mockMonthlyData}
                 />
               </div>
-
-              <AttorneyPerformance 
-                metrics={mockPerformanceMetrics}
-                monthlyData={mockMonthlyData}
-              />
             </div>
           </main>
         </div>
