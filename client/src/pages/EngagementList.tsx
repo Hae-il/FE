@@ -88,6 +88,7 @@ export default function EngagementList() {
                           <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">의뢰인</th>
                           <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">담당 변호사</th>
                           <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">상태</th>
+                          <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">수임계약서</th>
                           <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">입금 기한</th>
                         </tr>
                       </thead>
@@ -141,8 +142,24 @@ export default function EngagementList() {
                                   수임계약서 작성
                                 </Button>
                               ) : (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setLocation(`/engagements/${engagement.id}/contract`)}
+                                  data-testid={`button-view-contract-${engagement.id}`}
+                                >
+                                  계약서 조회
+                                </Button>
+                              )}
+                            </td>
+                            <td className="py-4 px-4">
+                              {engagement.paymentDeadline ? (
                                 <span className="text-sm" data-testid={`text-deadline-${engagement.id}`}>
                                   {format(new Date(engagement.paymentDeadline), 'yyyy-MM-dd HH:mm')}
+                                </span>
+                              ) : (
+                                <span className="text-sm text-muted-foreground" data-testid={`text-deadline-${engagement.id}`}>
+                                  미정
                                 </span>
                               )}
                             </td>
