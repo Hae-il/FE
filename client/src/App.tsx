@@ -10,6 +10,8 @@ import ConsultationReservationList from "@/pages/ConsultationReservationList";
 import ConsultationReservationDetail from "@/pages/ConsultationReservationDetail";
 import ConsultationList from "@/pages/ConsultationList";
 import ConsultationDetail from "@/pages/ConsultationDetail";
+import EngagementList from "@/pages/EngagementList";
+import SettlementList from "@/pages/SettlementList";
 
 function Router() {
   return (
@@ -20,6 +22,8 @@ function Router() {
       <Route path="/consultation-reservations/:id" component={ConsultationReservationDetail} />
       <Route path="/consultations" component={ConsultationList} />
       <Route path="/consultations/:id" component={ConsultationDetail} />
+      <Route path="/engagements" component={EngagementList} />
+      <Route path="/settlements" component={SettlementList} />
       <Route component={NotFound} />
     </Switch>
   );
