@@ -88,6 +88,7 @@ export default function SettlementList() {
                           <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">의뢰인</th>
                           <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">담당 변호사</th>
                           <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">상태</th>
+                          <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">정산서</th>
                           <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">입금 기한</th>
                         </tr>
                       </thead>
@@ -141,8 +142,24 @@ export default function SettlementList() {
                                   정산서 작성
                                 </Button>
                               ) : (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setLocation(`/settlements/${settlement.id}/document`)}
+                                  data-testid={`button-view-document-${settlement.id}`}
+                                >
+                                  정산서 조회
+                                </Button>
+                              )}
+                            </td>
+                            <td className="py-4 px-4">
+                              {settlement.paymentDeadline ? (
                                 <span className="text-sm" data-testid={`text-deadline-${settlement.id}`}>
                                   {format(new Date(settlement.paymentDeadline), 'yyyy-MM-dd HH:mm')}
+                                </span>
+                              ) : (
+                                <span className="text-sm text-muted-foreground" data-testid={`text-deadline-${settlement.id}`}>
+                                  미정
                                 </span>
                               )}
                             </td>
