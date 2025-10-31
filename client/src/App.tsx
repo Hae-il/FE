@@ -11,7 +11,11 @@ import ConsultationReservationDetail from "@/pages/ConsultationReservationDetail
 import ConsultationList from "@/pages/ConsultationList";
 import ConsultationDetail from "@/pages/ConsultationDetail";
 import EngagementList from "@/pages/EngagementList";
+import EngagementContractCreate from "@/pages/EngagementContractCreate";
+import EngagementContractView from "@/pages/EngagementContractView";
 import SettlementList from "@/pages/SettlementList";
+import SettlementDocumentCreate from "@/pages/SettlementDocumentCreate";
+import SettlementDocumentView from "@/pages/SettlementDocumentView";
 
 function Router() {
   return (
@@ -23,7 +27,11 @@ function Router() {
       <Route path="/consultations" component={ConsultationList} />
       <Route path="/consultations/:id" component={ConsultationDetail} />
       <Route path="/engagements" component={EngagementList} />
+      <Route path="/engagements/:id/create-contract" component={EngagementContractCreate} />
+      <Route path="/engagements/:id/contract" component={EngagementContractView} />
       <Route path="/settlements" component={SettlementList} />
+      <Route path="/settlements/:id/create-document" component={SettlementDocumentCreate} />
+      <Route path="/settlements/:id/document" component={SettlementDocumentView} />
       <Route component={NotFound} />
     </Switch>
   );
