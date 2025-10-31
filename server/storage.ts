@@ -42,11 +42,13 @@ export interface IStorage {
   getEngagement(id: string): Promise<Engagement | undefined>;
   createEngagement(engagement: InsertEngagement): Promise<Engagement>;
   updateEngagementStatus(id: string, status: string): Promise<Engagement | undefined>;
+  updateEngagementContract(id: string, contractData: string, paymentDeadline?: Date): Promise<Engagement | undefined>;
   
   getSettlements(): Promise<Settlement[]>;
   getSettlement(id: string): Promise<Settlement | undefined>;
   createSettlement(settlement: InsertSettlement): Promise<Settlement>;
   updateSettlementStatus(id: string, status: string): Promise<Settlement | undefined>;
+  updateSettlementDocument(id: string, documentData: string, paymentDeadline?: Date): Promise<Settlement | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -166,11 +168,15 @@ export class MemStorage implements IStorage {
         id: "eng-1",
         caseNumber: "2024-045",
         clientName: "정민수",
+        clientPhone: "010-5555-6666",
+        clientAddress: "서울시 강남구 테헤란로 123",
+        caseType: "차량 대 차량 사고",
         assignedAttorney: "김변호사",
         status: "입금 완료",
         paymentDeadline: new Date("2025-11-10T23:59:59"),
         hasContract: 1,
         contractUrl: "/documents/engagement-2024-045.pdf",
+        contractData: null,
         amount: 5000000,
         createdAt: new Date("2025-10-28T09:00:00"),
       },
@@ -178,11 +184,15 @@ export class MemStorage implements IStorage {
         id: "eng-2",
         caseNumber: "2024-048",
         clientName: "이영희",
+        clientPhone: "010-1111-2222",
+        clientAddress: "서울시 서초구 서초대로 456",
+        caseType: "보행자 사고",
         assignedAttorney: "박변호사",
         status: "입금 대기",
-        paymentDeadline: new Date("2025-11-15T23:59:59"),
+        paymentDeadline: null,
         hasContract: 0,
         contractUrl: null,
+        contractData: null,
         amount: 3000000,
         createdAt: new Date("2025-10-30T14:00:00"),
       },
@@ -190,11 +200,15 @@ export class MemStorage implements IStorage {
         id: "eng-3",
         caseNumber: "2024-052",
         clientName: "김철수",
+        clientPhone: "010-3333-4444",
+        clientAddress: "서울시 송파구 올림픽로 789",
+        caseType: "오토바이 사고",
         assignedAttorney: "이변호사",
         status: "입금 대기",
         paymentDeadline: new Date("2025-11-08T23:59:59"),
         hasContract: 1,
         contractUrl: "/documents/engagement-2024-052.pdf",
+        contractData: null,
         amount: 4000000,
         createdAt: new Date("2025-11-01T10:00:00"),
       },
@@ -208,36 +222,51 @@ export class MemStorage implements IStorage {
         id: "stl-1",
         caseNumber: "2024-030",
         clientName: "박민수",
+        clientPhone: "010-6666-7777",
+        clientAddress: "서울시 용산구 이태원로 111",
+        caseType: "차량 대 차량 사고",
         assignedAttorney: "김변호사",
         status: "입금 완료",
         paymentDeadline: new Date("2025-11-05T23:59:59"),
         hasDocument: 1,
         documentUrl: "/documents/settlement-2024-030.pdf",
+        documentData: null,
         amount: 8000000,
+        engagementId: "eng-1",
         createdAt: new Date("2025-10-25T09:00:00"),
       },
       {
         id: "stl-2",
         caseNumber: "2024-035",
         clientName: "최지영",
+        clientPhone: "010-8888-9999",
+        clientAddress: "서울시 마포구 마포대로 222",
+        caseType: "보행자 사고",
         assignedAttorney: "박변호사",
         status: "입금 대기",
-        paymentDeadline: new Date("2025-11-12T23:59:59"),
+        paymentDeadline: null,
         hasDocument: 0,
         documentUrl: null,
+        documentData: null,
         amount: 6000000,
+        engagementId: "eng-2",
         createdAt: new Date("2025-10-28T11:00:00"),
       },
       {
         id: "stl-3",
         caseNumber: "2024-040",
         clientName: "강현우",
+        clientPhone: "010-1212-3434",
+        clientAddress: "서울시 강동구 천호대로 333",
+        caseType: "오토바이 사고",
         assignedAttorney: "이변호사",
         status: "입금 대기",
         paymentDeadline: new Date("2025-11-20T23:59:59"),
         hasDocument: 1,
         documentUrl: "/documents/settlement-2024-040.pdf",
+        documentData: null,
         amount: 12000000,
+        engagementId: "eng-3",
         createdAt: new Date("2025-11-02T15:00:00"),
       },
     ];
@@ -401,8 +430,13 @@ export class MemStorage implements IStorage {
     const newEngagement: Engagement = {
       ...engagement,
       id,
+      clientPhone: engagement.clientPhone ?? null,
+      clientAddress: engagement.clientAddress ?? null,
+      caseType: engagement.caseType ?? null,
+      paymentDeadline: engagement.paymentDeadline ?? null,
       hasContract: engagement.hasContract ?? 0,
       contractUrl: engagement.contractUrl ?? null,
+      contractData: engagement.contractData ?? null,
       amount: engagement.amount ?? null,
       createdAt: new Date(),
     };
@@ -415,6 +449,19 @@ export class MemStorage implements IStorage {
     if (!engagement) return undefined;
     
     engagement.status = status;
+    this.engagements.set(id, engagement);
+    return engagement;
+  }
+
+  async updateEngagementContract(id: string, contractData: string, paymentDeadline?: Date): Promise<Engagement | undefined> {
+    const engagement = this.engagements.get(id);
+    if (!engagement) return undefined;
+    
+    engagement.contractData = contractData;
+    engagement.hasContract = 1;
+    if (paymentDeadline) {
+      engagement.paymentDeadline = paymentDeadline;
+    }
     this.engagements.set(id, engagement);
     return engagement;
   }
@@ -433,9 +480,15 @@ export class MemStorage implements IStorage {
     const newSettlement: Settlement = {
       ...settlement,
       id,
+      clientPhone: settlement.clientPhone ?? null,
+      clientAddress: settlement.clientAddress ?? null,
+      caseType: settlement.caseType ?? null,
+      paymentDeadline: settlement.paymentDeadline ?? null,
       hasDocument: settlement.hasDocument ?? 0,
       documentUrl: settlement.documentUrl ?? null,
+      documentData: settlement.documentData ?? null,
       amount: settlement.amount ?? null,
+      engagementId: settlement.engagementId ?? null,
       createdAt: new Date(),
     };
     this.settlements.set(id, newSettlement);
@@ -447,6 +500,19 @@ export class MemStorage implements IStorage {
     if (!settlement) return undefined;
     
     settlement.status = status;
+    this.settlements.set(id, settlement);
+    return settlement;
+  }
+
+  async updateSettlementDocument(id: string, documentData: string, paymentDeadline?: Date): Promise<Settlement | undefined> {
+    const settlement = this.settlements.get(id);
+    if (!settlement) return undefined;
+    
+    settlement.documentData = documentData;
+    settlement.hasDocument = 1;
+    if (paymentDeadline) {
+      settlement.paymentDeadline = paymentDeadline;
+    }
     this.settlements.set(id, settlement);
     return settlement;
   }
