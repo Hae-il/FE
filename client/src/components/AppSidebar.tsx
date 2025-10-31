@@ -20,6 +20,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { Link } from "wouter";
 
 const menuItems = [
   {
@@ -82,10 +83,10 @@ export default function AppSidebar({ currentPath = "/", userName = "박지민", 
               {menuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={currentPath === item.url} data-testid={`link-${item.url.substring(1) || 'dashboard'}`}>
-                    <a href={item.url} onClick={(e) => { e.preventDefault(); console.log('Navigate to:', item.url); }}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -103,16 +104,16 @@ export default function AppSidebar({ currentPath = "/", userName = "박지민", 
                     <SidebarMenuSub>
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton asChild isActive={currentPath === '/consultation-reservations'} data-testid="link-consultation-reservations">
-                          <a href="/consultation-reservations" onClick={(e) => { e.preventDefault(); console.log('Navigate to: /consultation-reservations'); }}>
+                          <Link href="/consultation-reservations">
                             <span>상담예약관리</span>
-                          </a>
+                          </Link>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
                         <SidebarMenuSubButton asChild isActive={currentPath === '/consultations'} data-testid="link-consultations">
-                          <a href="/consultations" onClick={(e) => { e.preventDefault(); console.log('Navigate to: /consultations'); }}>
+                          <Link href="/consultations">
                             <span>상담진행관리</span>
-                          </a>
+                          </Link>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     </SidebarMenuSub>
@@ -129,10 +130,10 @@ export default function AppSidebar({ currentPath = "/", userName = "박지민", 
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton asChild data-testid="link-settings">
-                  <a href="/settings" onClick={(e) => { e.preventDefault(); console.log('Navigate to settings'); }}>
+                  <Link href="/settings">
                     <Settings />
                     <span>설정</span>
-                  </a>
+                  </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
