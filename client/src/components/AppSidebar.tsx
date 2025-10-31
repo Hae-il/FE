@@ -1,4 +1,4 @@
-import { Home, Briefcase, Calendar, FileText, Users, BarChart3, Settings, Scale, MessageSquare, ChevronDown } from "lucide-react";
+import { Home, Briefcase, FolderCheck, Settings, Scale, MessageSquare, ChevronDown } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -34,24 +34,9 @@ const menuItems = [
     icon: Briefcase,
   },
   {
-    title: "일정",
-    url: "/calendar",
-    icon: Calendar,
-  },
-  {
-    title: "서류",
-    url: "/documents",
-    icon: FileText,
-  },
-  {
-    title: "의뢰인",
-    url: "/clients",
-    icon: Users,
-  },
-  {
-    title: "보고서",
-    url: "/reports",
-    icon: BarChart3,
+    title: "수임 관리",
+    url: "/engagements",
+    icon: FolderCheck,
   },
 ];
 
