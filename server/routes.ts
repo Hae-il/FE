@@ -130,6 +130,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ success: true });
   });
 
+  // Engagements
+  app.get("/api/engagements", async (req, res) => {
+    const engagements = await storage.getEngagements();
+    res.json(engagements);
+  });
+
+  app.get("/api/engagements/:id", async (req, res) => {
+    const engagement = await storage.getEngagement(req.params.id);
+    if (!engagement) {
+      return res.status(404).json({ error: "Engagement not found" });
+    }
+    res.json(engagement);
+  });
+
+  app.post("/api/engagements", async (req, res) => {
+    const engagement = await storage.createEngagement(req.body);
+    res.json(engagement);
+  });
+
+  app.patch("/api/engagements/:id/status", async (req, res) => {
+    const { status } = req.body;
+    const updated = await storage.updateEngagementStatus(req.params.id, status);
+    if (!updated) {
+      return res.status(404).json({ error: "Engagement not found" });
+    }
+    res.json(updated);
+  });
+
+  // Settlements
+  app.get("/api/settlements", async (req, res) => {
+    const settlements = await storage.getSettlements();
+    res.json(settlements);
+  });
+
+  app.get("/api/settlements/:id", async (req, res) => {
+    const settlement = await storage.getSettlement(req.params.id);
+    if (!settlement) {
+      return res.status(404).json({ error: "Settlement not found" });
+    }
+    res.json(settlement);
+  });
+
+  app.post("/api/settlements", async (req, res) => {
+    const settlement = await storage.createSettlement(req.body);
+    res.json(settlement);
+  });
+
+  app.patch("/api/settlements/:id/status", async (req, res) => {
+    const { status } = req.body;
+    const updated = await storage.updateSettlementStatus(req.params.id, status);
+    if (!updated) {
+      return res.status(404).json({ error: "Settlement not found" });
+    }
+    res.json(updated);
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
