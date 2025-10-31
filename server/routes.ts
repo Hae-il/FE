@@ -158,6 +158,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(updated);
   });
 
+  app.post("/api/engagements/:id/contract", async (req, res) => {
+    const { contractData, paymentDeadline } = req.body;
+    const updated = await storage.updateEngagementContract(
+      req.params.id,
+      contractData,
+      paymentDeadline ? new Date(paymentDeadline) : undefined
+    );
+    if (!updated) {
+      return res.status(404).json({ error: "Engagement not found" });
+    }
+    res.json(updated);
+  });
+
+  app.get("/api/engagements/:id/contract", async (req, res) => {
+    const engagement = await storage.getEngagement(req.params.id);
+    if (!engagement) {
+      return res.status(404).json({ error: "Engagement not found" });
+    }
+    if (!engagement.contractData) {
+      return res.status(404).json({ error: "Contract not found" });
+    }
+    res.json({
+      contractData: engagement.contractData,
+      hasContract: engagement.hasContract,
+      paymentDeadline: engagement.paymentDeadline,
+    });
+  });
+
   // Settlements
   app.get("/api/settlements", async (req, res) => {
     const settlements = await storage.getSettlements();
@@ -184,6 +212,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(404).json({ error: "Settlement not found" });
     }
     res.json(updated);
+  });
+
+  app.post("/api/settlements/:id/document", async (req, res) => {
+    const { documentData, paymentDeadline } = req.body;
+    const updated = await storage.updateSettlementDocument(
+      req.params.id,
+      documentData,
+      paymentDeadline ? new Date(paymentDeadline) : undefined
+    );
+    if (!updated) {
+      return res.status(404).json({ error: "Settlement not found" });
+    }
+    res.json(updated);
+  });
+
+  app.get("/api/settlements/:id/document", async (req, res) => {
+    const settlement = await storage.getSettlement(req.params.id);
+    if (!settlement) {
+      return res.status(404).json({ error: "Settlement not found" });
+    }
+    if (!settlement.documentData) {
+      return res.status(404).json({ error: "Document not found" });
+    }
+    res.json({
+      documentData: settlement.documentData,
+      hasDocument: settlement.hasDocument,
+      paymentDeadline: settlement.paymentDeadline,
+    });
   });
 
   const httpServer = createServer(app);
