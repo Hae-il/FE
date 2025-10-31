@@ -1,4 +1,4 @@
-import { Home, Briefcase, Calendar, FileText, Users, BarChart3, Settings, Scale } from "lucide-react";
+import { Home, Briefcase, Calendar, FileText, Users, BarChart3, Settings, Scale, MessageSquare, ChevronDown } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -8,15 +8,23 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
   SidebarHeader,
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 
 const menuItems = [
   {
     title: "대시보드",
-    url: "/",
+    url: "/dashboard",
     icon: Home,
   },
   {
@@ -81,6 +89,36 @@ export default function AppSidebar({ currentPath = "/", userName = "박지민", 
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+              
+              <Collapsible defaultOpen className="group/collapsible">
+                <SidebarMenuItem>
+                  <CollapsibleTrigger asChild>
+                    <SidebarMenuButton data-testid="button-consultation-menu">
+                      <MessageSquare />
+                      <span>상담관리</span>
+                      <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <SidebarMenuSub>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton asChild isActive={currentPath === '/consultation-reservations'} data-testid="link-consultation-reservations">
+                          <a href="/consultation-reservations" onClick={(e) => { e.preventDefault(); console.log('Navigate to: /consultation-reservations'); }}>
+                            <span>상담예약관리</span>
+                          </a>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton asChild isActive={currentPath === '/consultations'} data-testid="link-consultations">
+                          <a href="/consultations" onClick={(e) => { e.preventDefault(); console.log('Navigate to: /consultations'); }}>
+                            <span>상담진행관리</span>
+                          </a>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                    </SidebarMenuSub>
+                  </CollapsibleContent>
+                </SidebarMenuItem>
+              </Collapsible>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

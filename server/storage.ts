@@ -1,20 +1,146 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { 
+  type User, 
+  type InsertUser,
+  type ConsultationReservation,
+  type InsertConsultationReservation,
+  type Consultation,
+  type InsertConsultation,
+  type ConsultationNote,
+  type InsertConsultationNote,
+  type ConsultationFile,
+  type InsertConsultationFile
+} from "@shared/schema";
 import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  getConsultationReservations(): Promise<ConsultationReservation[]>;
+  getConsultationReservation(id: string): Promise<ConsultationReservation | undefined>;
+  createConsultationReservation(reservation: InsertConsultationReservation): Promise<ConsultationReservation>;
+  updateConsultationReservationStatus(id: string, status: string): Promise<ConsultationReservation | undefined>;
+  
+  getConsultations(): Promise<Consultation[]>;
+  getConsultation(id: string): Promise<Consultation | undefined>;
+  createConsultation(consultation: InsertConsultation): Promise<Consultation>;
+  updateConsultationStatus(id: string, status: string): Promise<Consultation | undefined>;
+  
+  getConsultationNote(consultationId: string): Promise<ConsultationNote | undefined>;
+  createOrUpdateConsultationNote(note: InsertConsultationNote): Promise<ConsultationNote>;
+  
+  getConsultationFiles(consultationId: string): Promise<ConsultationFile[]>;
+  createConsultationFile(file: InsertConsultationFile): Promise<ConsultationFile>;
+  deleteConsultationFile(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
+  private consultationReservations: Map<string, ConsultationReservation>;
+  private consultations: Map<string, Consultation>;
+  private consultationNotes: Map<string, ConsultationNote>;
+  private consultationFiles: Map<string, ConsultationFile>;
 
   constructor() {
     this.users = new Map();
+    this.consultationReservations = new Map();
+    this.consultations = new Map();
+    this.consultationNotes = new Map();
+    this.consultationFiles = new Map();
+    this.seedData();
+  }
+
+  private seedData() {
+    // TODO: remove mock functionality - Seed mock consultation reservations
+    const mockReservations: ConsultationReservation[] = [
+      {
+        id: "rsv-1",
+        reservationNumber: "RSV-00124",
+        clientName: "이철수",
+        clientPhone: "010-1234-5678",
+        clientEmail: "chulsoo@example.com",
+        caseType: "차량 대 차량 사고",
+        requestedDateTime: new Date("2025-11-05T14:00:00"),
+        assignedAttorney: "김변호사",
+        status: "대기중",
+        aiSummary: "AI 챗봇 상담 요약: 고객은 차량 대 차량 사고로 인한 피해를 입었습니다. 사고 발생일은 2025-10-28이며, 상대방 과실로 인한 사고입니다. 목과 허리에 통증이 있으며 병원 치료를 받고 있습니다.",
+        createdAt: new Date("2025-10-30T10:00:00"),
+      },
+      {
+        id: "rsv-2",
+        reservationNumber: "RSV-00125",
+        clientName: "박영희",
+        clientPhone: "010-9876-5432",
+        clientEmail: "younghee@example.com",
+        caseType: "보행자 사고",
+        requestedDateTime: new Date("2025-11-06T10:00:00"),
+        assignedAttorney: "이변호사",
+        status: "대기중",
+        aiSummary: "AI 챗봇 상담 요약: 횡단보도에서 보행 중 차량에 충격을 받았습니다. 다리 골절로 수술을 받았으며 현재 입원 중입니다.",
+        createdAt: new Date("2025-10-29T15:30:00"),
+      },
+    ];
+
+    mockReservations.forEach(r => this.consultationReservations.set(r.id, r));
+
+    // TODO: remove mock functionality - Seed mock consultations
+    const mockConsultations: Consultation[] = [
+      {
+        id: "con-1",
+        consultationNumber: "CON-00125",
+        reservationId: null,
+        caseNumber: "2024-045",
+        clientName: "정민수",
+        clientPhone: "010-5555-6666",
+        clientEmail: "minsu@example.com",
+        clientAddress: "서울시 강남구 테헤란로 123",
+        caseType: "차량 대 차량 사고",
+        incidentDate: new Date("2025-10-20"),
+        damageLevel: "중상",
+        caseOverview: "신호대기 중 후방 추돌 사고. 목 부위 통증 및 허리 디스크 진단.",
+        consultationDate: new Date("2025-11-01T14:00:00"),
+        assignedAttorney: "김변호사",
+        status: "진행중",
+        aiChatbotSummary: "신호대기 중 후방 추돌로 인한 상해. 목과 허리 통증 호소. 병원 진단서 확보 필요.",
+        createdAt: new Date("2025-10-28T09:00:00"),
+      },
+      {
+        id: "con-2",
+        consultationNumber: "CON-00126",
+        reservationId: null,
+        caseNumber: null,
+        clientName: "최유진",
+        clientPhone: "010-7777-8888",
+        clientEmail: "yujin@example.com",
+        clientAddress: "서울시 서초구 반포대로 456",
+        caseType: "오토바이 사고",
+        incidentDate: new Date("2025-10-25"),
+        damageLevel: "경상",
+        caseOverview: "우회전 차량과 직진 오토바이 충돌. 팔 찰과상 및 타박상.",
+        consultationDate: new Date("2025-11-03T10:00:00"),
+        assignedAttorney: "박변호사",
+        status: "대기중",
+        aiChatbotSummary: "우회전 차량 미확인으로 인한 사고. 팔 부위 찰과상. 경찰 조서 작성 완료.",
+        createdAt: new Date("2025-10-29T11:00:00"),
+      },
+    ];
+
+    mockConsultations.forEach(c => this.consultations.set(c.id, c));
+
+    // TODO: remove mock functionality - Seed mock consultation note
+    const mockNote: ConsultationNote = {
+      id: "note-1",
+      consultationId: "con-1",
+      contentSummary: "의뢰인은 신호 대기 중 후방 추돌 사고를 당했으며, 목과 허리 부위에 통증을 호소하고 있습니다.",
+      legalOpinion: "상대방의 전방주시의무 위반으로 100% 과실이 인정될 가능성이 높습니다. 치료비 및 위자료 청구가 가능합니다.",
+      actionPlan: "1. 병원 진단서 및 치료비 영수증 수집\n2. 사고 현장 사진 확보\n3. 보험사와 합의 협상 진행",
+      aiNoteSummary: null,
+      aiSummaryGeneratedAt: null,
+      updatedAt: new Date("2025-11-01T15:00:00"),
+    };
+
+    this.consultationNotes.set(mockNote.id, mockNote);
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -32,6 +158,131 @@ export class MemStorage implements IStorage {
     const user: User = { ...insertUser, id, avatar: insertUser.avatar ?? null };
     this.users.set(id, user);
     return user;
+  }
+
+  async getConsultationReservations(): Promise<ConsultationReservation[]> {
+    return Array.from(this.consultationReservations.values())
+      .filter(r => r.status === "대기중")
+      .sort((a, b) => b.createdAt!.getTime() - a.createdAt!.getTime());
+  }
+
+  async getConsultationReservation(id: string): Promise<ConsultationReservation | undefined> {
+    return this.consultationReservations.get(id);
+  }
+
+  async createConsultationReservation(reservation: InsertConsultationReservation): Promise<ConsultationReservation> {
+    const id = randomUUID();
+    const newReservation: ConsultationReservation = {
+      ...reservation,
+      id,
+      clientEmail: reservation.clientEmail ?? null,
+      aiSummary: reservation.aiSummary ?? null,
+      createdAt: new Date(),
+    };
+    this.consultationReservations.set(id, newReservation);
+    return newReservation;
+  }
+
+  async updateConsultationReservationStatus(id: string, status: string): Promise<ConsultationReservation | undefined> {
+    const reservation = this.consultationReservations.get(id);
+    if (!reservation) return undefined;
+    
+    reservation.status = status;
+    this.consultationReservations.set(id, reservation);
+    return reservation;
+  }
+
+  async getConsultations(): Promise<Consultation[]> {
+    return Array.from(this.consultations.values())
+      .sort((a, b) => b.createdAt!.getTime() - a.createdAt!.getTime());
+  }
+
+  async getConsultation(id: string): Promise<Consultation | undefined> {
+    return this.consultations.get(id);
+  }
+
+  async createConsultation(consultation: InsertConsultation): Promise<Consultation> {
+    const id = randomUUID();
+    const newConsultation: Consultation = {
+      ...consultation,
+      id,
+      clientEmail: consultation.clientEmail ?? null,
+      clientAddress: consultation.clientAddress ?? null,
+      reservationId: consultation.reservationId ?? null,
+      caseNumber: consultation.caseNumber ?? null,
+      incidentDate: consultation.incidentDate ?? null,
+      damageLevel: consultation.damageLevel ?? null,
+      caseOverview: consultation.caseOverview ?? null,
+      aiChatbotSummary: consultation.aiChatbotSummary ?? null,
+      createdAt: new Date(),
+    };
+    this.consultations.set(id, newConsultation);
+    return newConsultation;
+  }
+
+  async updateConsultationStatus(id: string, status: string): Promise<Consultation | undefined> {
+    const consultation = this.consultations.get(id);
+    if (!consultation) return undefined;
+    
+    consultation.status = status;
+    this.consultations.set(id, consultation);
+    return consultation;
+  }
+
+  async getConsultationNote(consultationId: string): Promise<ConsultationNote | undefined> {
+    return Array.from(this.consultationNotes.values()).find(
+      note => note.consultationId === consultationId
+    );
+  }
+
+  async createOrUpdateConsultationNote(note: InsertConsultationNote): Promise<ConsultationNote> {
+    const existing = await this.getConsultationNote(note.consultationId);
+    
+    if (existing) {
+      const updated: ConsultationNote = {
+        ...existing,
+        ...note,
+        updatedAt: new Date(),
+      };
+      this.consultationNotes.set(existing.id, updated);
+      return updated;
+    }
+    
+    const id = randomUUID();
+    const newNote: ConsultationNote = {
+      ...note,
+      id,
+      contentSummary: note.contentSummary ?? null,
+      legalOpinion: note.legalOpinion ?? null,
+      actionPlan: note.actionPlan ?? null,
+      aiNoteSummary: note.aiNoteSummary ?? null,
+      aiSummaryGeneratedAt: note.aiSummaryGeneratedAt ?? null,
+      updatedAt: new Date(),
+    };
+    this.consultationNotes.set(id, newNote);
+    return newNote;
+  }
+
+  async getConsultationFiles(consultationId: string): Promise<ConsultationFile[]> {
+    return Array.from(this.consultationFiles.values())
+      .filter(file => file.consultationId === consultationId)
+      .sort((a, b) => b.uploadedAt!.getTime() - a.uploadedAt!.getTime());
+  }
+
+  async createConsultationFile(file: InsertConsultationFile): Promise<ConsultationFile> {
+    const id = randomUUID();
+    const newFile: ConsultationFile = {
+      ...file,
+      id,
+      fileSize: file.fileSize ?? null,
+      uploadedAt: new Date(),
+    };
+    this.consultationFiles.set(id, newFile);
+    return newFile;
+  }
+
+  async deleteConsultationFile(id: string): Promise<boolean> {
+    return this.consultationFiles.delete(id);
   }
 }
 

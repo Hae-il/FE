@@ -69,3 +69,86 @@ export type InsertCourtDate = z.infer<typeof insertCourtDateSchema>;
 export type CourtDate = typeof courtDates.$inferSelect;
 export type InsertActivity = z.infer<typeof insertActivitySchema>;
 export type Activity = typeof activities.$inferSelect;
+
+export const consultationReservations = pgTable("consultation_reservations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  reservationNumber: text("reservation_number").notNull().unique(),
+  clientName: text("client_name").notNull(),
+  clientPhone: text("client_phone").notNull(),
+  clientEmail: text("client_email"),
+  caseType: text("case_type").notNull(),
+  requestedDateTime: timestamp("requested_datetime").notNull(),
+  assignedAttorney: text("assigned_attorney").notNull(),
+  status: text("status").notNull(),
+  aiSummary: text("ai_summary"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const consultations = pgTable("consultations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  consultationNumber: text("consultation_number").notNull().unique(),
+  reservationId: varchar("reservation_id"),
+  caseNumber: text("case_number"),
+  clientName: text("client_name").notNull(),
+  clientPhone: text("client_phone").notNull(),
+  clientEmail: text("client_email"),
+  clientAddress: text("client_address"),
+  caseType: text("case_type").notNull(),
+  incidentDate: timestamp("incident_date"),
+  damageLevel: text("damage_level"),
+  caseOverview: text("case_overview"),
+  consultationDate: timestamp("consultation_date").notNull(),
+  assignedAttorney: text("assigned_attorney").notNull(),
+  status: text("status").notNull(),
+  aiChatbotSummary: text("ai_chatbot_summary"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const consultationNotes = pgTable("consultation_notes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  consultationId: varchar("consultation_id").notNull(),
+  contentSummary: text("content_summary"),
+  legalOpinion: text("legal_opinion"),
+  actionPlan: text("action_plan"),
+  aiNoteSummary: text("ai_note_summary"),
+  aiSummaryGeneratedAt: timestamp("ai_summary_generated_at"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const consultationFiles = pgTable("consultation_files", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  consultationId: varchar("consultation_id").notNull(),
+  fileName: text("file_name").notNull(),
+  fileUrl: text("file_url").notNull(),
+  fileSize: integer("file_size"),
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+});
+
+export const insertConsultationReservationSchema = createInsertSchema(consultationReservations).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertConsultationSchema = createInsertSchema(consultations).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertConsultationNoteSchema = createInsertSchema(consultationNotes).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertConsultationFileSchema = createInsertSchema(consultationFiles).omit({
+  id: true,
+  uploadedAt: true,
+});
+
+export type InsertConsultationReservation = z.infer<typeof insertConsultationReservationSchema>;
+export type ConsultationReservation = typeof consultationReservations.$inferSelect;
+export type InsertConsultation = z.infer<typeof insertConsultationSchema>;
+export type Consultation = typeof consultations.$inferSelect;
+export type InsertConsultationNote = z.infer<typeof insertConsultationNoteSchema>;
+export type ConsultationNote = typeof consultationNotes.$inferSelect;
+export type InsertConsultationFile = z.infer<typeof insertConsultationFileSchema>;
+export type ConsultationFile = typeof consultationFiles.$inferSelect;

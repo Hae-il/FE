@@ -3,13 +3,133 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Consultation Reservations
+  app.get("/api/consultation-reservations", async (req, res) => {
+    const reservations = await storage.getConsultationReservations();
+    res.json(reservations);
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get("/api/consultation-reservations/:id", async (req, res) => {
+    const reservation = await storage.getConsultationReservation(req.params.id);
+    if (!reservation) {
+      return res.status(404).json({ error: "Reservation not found" });
+    }
+    res.json(reservation);
+  });
+
+  app.post("/api/consultation-reservations/:id/approve", async (req, res) => {
+    const reservation = await storage.getConsultationReservation(req.params.id);
+    if (!reservation) {
+      return res.status(404).json({ error: "Reservation not found" });
+    }
+
+    // Update reservation status
+    await storage.updateConsultationReservationStatus(req.params.id, "승인됨");
+
+    // Create new consultation
+    const consultation = await storage.createConsultation({
+      consultationNumber: `CON-${Date.now().toString().slice(-5)}`,
+      reservationId: req.params.id,
+      caseNumber: null,
+      clientName: reservation.clientName,
+      clientPhone: reservation.clientPhone,
+      clientEmail: reservation.clientEmail ?? null,
+      clientAddress: null,
+      caseType: reservation.caseType,
+      incidentDate: null,
+      damageLevel: null,
+      caseOverview: null,
+      consultationDate: reservation.requestedDateTime,
+      assignedAttorney: reservation.assignedAttorney,
+      status: "대기중",
+      aiChatbotSummary: reservation.aiSummary ?? null,
+    });
+
+    res.json({ reservation, consultation });
+  });
+
+  app.post("/api/consultation-reservations/:id/reject", async (req, res) => {
+    const updated = await storage.updateConsultationReservationStatus(req.params.id, "거절됨");
+    if (!updated) {
+      return res.status(404).json({ error: "Reservation not found" });
+    }
+    res.json(updated);
+  });
+
+  // Consultations
+  app.get("/api/consultations", async (req, res) => {
+    const consultations = await storage.getConsultations();
+    res.json(consultations);
+  });
+
+  app.get("/api/consultations/:id", async (req, res) => {
+    const consultation = await storage.getConsultation(req.params.id);
+    if (!consultation) {
+      return res.status(404).json({ error: "Consultation not found" });
+    }
+    res.json(consultation);
+  });
+
+  app.patch("/api/consultations/:id/status", async (req, res) => {
+    const { status } = req.body;
+    const updated = await storage.updateConsultationStatus(req.params.id, status);
+    if (!updated) {
+      return res.status(404).json({ error: "Consultation not found" });
+    }
+    res.json(updated);
+  });
+
+  // Consultation Notes
+  app.get("/api/consultations/:consultationId/note", async (req, res) => {
+    const note = await storage.getConsultationNote(req.params.consultationId);
+    res.json(note || null);
+  });
+
+  app.post("/api/consultations/:consultationId/note", async (req, res) => {
+    const note = await storage.createOrUpdateConsultationNote({
+      consultationId: req.params.consultationId,
+      ...req.body,
+    });
+    res.json(note);
+  });
+
+  app.post("/api/consultations/:consultationId/note/generate-ai-summary", async (req, res) => {
+    // TODO: remove mock functionality - Simulate AI summary generation
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    const aiSummary = "AI가 생성한 상담노트 요약입니다. 의뢰인의 사건 개요와 법률적 판단을 종합하여 핵심 내용을 정리했습니다. 향후 대응 계획에 따라 진행하시기 바랍니다.";
+    
+    const note = await storage.createOrUpdateConsultationNote({
+      consultationId: req.params.consultationId,
+      aiNoteSummary: aiSummary,
+      aiSummaryGeneratedAt: new Date(),
+    });
+    
+    res.json(note);
+  });
+
+  // Consultation Files
+  app.get("/api/consultations/:consultationId/files", async (req, res) => {
+    const files = await storage.getConsultationFiles(req.params.consultationId);
+    res.json(files);
+  });
+
+  app.post("/api/consultations/:consultationId/files", async (req, res) => {
+    const file = await storage.createConsultationFile({
+      consultationId: req.params.consultationId,
+      ...req.body,
+    });
+    res.json(file);
+  });
+
+  app.delete("/api/consultations/:consultationId/files/:fileId", async (req, res) => {
+    const deleted = await storage.deleteConsultationFile(req.params.fileId);
+    if (!deleted) {
+      return res.status(404).json({ error: "File not found" });
+    }
+    res.json({ success: true });
+  });
 
   const httpServer = createServer(app);
-
   return httpServer;
 }
