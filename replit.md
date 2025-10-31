@@ -1,0 +1,160 @@
+# Law Firm Groupware Dashboard
+
+## Overview
+
+This is a web-based groupware application designed for a Korean law firm specializing in traffic accident cases. The system manages consultation reservations, active consultations, cases, court schedules, and client information. It features an AI chatbot integration that helps pre-screen client consultations before attorney review.
+
+The application follows a modern full-stack architecture with:
+- **Frontend**: React with TypeScript, using shadcn/ui components and Tailwind CSS
+- **Backend**: Express.js server with TypeScript
+- **Database**: PostgreSQL with Drizzle ORM
+- **State Management**: TanStack Query (React Query) for server state
+- **Routing**: Wouter for client-side routing
+- **UI Framework**: Radix UI primitives with custom styling via shadcn/ui
+
+The primary workflow involves clients submitting consultation requests through an AI chatbot, attorneys reviewing and approving/rejecting these reservations, and then managing approved consultations through completion.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Component Structure**: The application uses a component-based architecture with shadcn/ui as the design system foundation. Components are organized into:
+- `/client/src/components/ui` - Reusable UI primitives (buttons, cards, dialogs, etc.)
+- `/client/src/components` - Business logic components (ActivityFeed, AppSidebar, CalendarWidget, etc.)
+- `/client/src/pages` - Route-level page components
+
+**Design System**: Following the "new-york" style variant of shadcn/ui with custom theming. The design emphasizes professional authority with Inter font for UI and structured layouts suitable for legal professionals. The color system uses CSS custom properties for theme switching between light and dark modes.
+
+**State Management**: TanStack Query manages all server state with automatic caching, refetching, and optimistic updates. The query client is configured with:
+- No automatic refetching on window focus
+- Infinite stale time
+- Custom error handling for 401 unauthorized responses
+
+**Routing**: Wouter provides lightweight client-side routing with route definitions in `App.tsx`:
+- `/` - Login page
+- `/dashboard` - Main dashboard
+- `/consultation-reservations` - List of pending consultation requests
+- `/consultation-reservations/:id` - Detailed view for approving/rejecting requests
+- `/consultations` - List of active consultations
+- `/consultations/:id` - Detailed consultation management
+
+**Layout Pattern**: Consistent layout across pages using:
+- Collapsible sidebar navigation (AppSidebar)
+- Fixed header with notifications and theme toggle
+- Scrollable main content area
+- Responsive grid layouts
+
+### Backend Architecture
+
+**Server Framework**: Express.js server with TypeScript, featuring:
+- JSON body parsing with raw body capture for webhook verification
+- Request/response logging middleware
+- Vite integration for development with HMR
+
+**API Design**: RESTful API endpoints following resource-based routing:
+- `GET/POST /api/consultation-reservations` - List and create reservation requests
+- `POST /api/consultation-reservations/:id/approve` - Approve a reservation (creates consultation)
+- `POST /api/consultation-reservations/:id/reject` - Reject a reservation
+- `GET/PATCH /api/consultations` - Manage active consultations
+- `GET/POST /api/consultations/:id/note` - Consultation notes CRUD
+- `GET/POST/DELETE /api/consultations/:id/files` - File attachments
+
+**Data Layer**: Currently using an in-memory storage implementation (`MemStorage`) with interface-based design (`IStorage`) allowing easy swapping to PostgreSQL implementation. The storage layer abstracts:
+- User management
+- Consultation reservations
+- Consultations
+- Consultation notes
+- File attachments
+
+**Database Schema** (via Drizzle ORM):
+- `users` - Attorney and staff accounts
+- `cases` - Legal case management
+- `court_dates` - Court appearance scheduling
+- `activities` - Activity feed/audit log
+- `consultation_reservations` - AI chatbot consultation requests
+- `consultations` - Active consultations being managed
+- `consultation_notes` - Attorney notes for consultations
+- `consultation_files` - Document attachments
+
+### Data Flow Patterns
+
+**Consultation Approval Workflow**:
+1. Client submits consultation request via AI chatbot (external system)
+2. Request appears in consultation reservations list with "대기중" (waiting) status
+3. Attorney reviews AI-generated summary and client details
+4. On approval: Reservation status → "승인됨", new Consultation record created with status "대기중"
+5. On rejection: Reservation status → "거절됨"
+6. Approved consultations appear in consultations list for ongoing management
+
+**Optimistic Updates**: Mutations invalidate relevant query keys to trigger automatic refetches, ensuring UI consistency after state changes.
+
+### Authentication & Authorization
+
+**Current State**: Mock authentication - login redirects to dashboard without validation
+
+**Planned Implementation**: Session-based authentication using:
+- `connect-pg-simple` for PostgreSQL session storage
+- Express session middleware
+- Role-based access control (attorney, staff roles defined in user schema)
+
+### Error Handling
+
+- Client-side: Toast notifications for user-facing errors
+- API errors: JSON responses with error messages
+- 404 handling: Custom not-found page component
+- Query errors: TanStack Query error boundaries and retry logic
+
+### Performance Optimizations
+
+- Vite build system for optimal bundling and tree-shaking
+- Code splitting by route
+- TanStack Query caching reduces redundant API calls
+- Tailwind CSS purging removes unused styles
+- Lazy loading of heavy components (charts, modals)
+
+## External Dependencies
+
+### UI Components & Styling
+- **@radix-ui/* packages** - Accessible, unstyled UI primitives for complex components (dialogs, dropdowns, tooltips, etc.)
+- **shadcn/ui** - Pre-built component library built on Radix UI with Tailwind styling
+- **Tailwind CSS** - Utility-first CSS framework for styling
+- **class-variance-authority** - Type-safe variant management for components
+- **Lucide React** - Icon library
+
+### Data Fetching & State
+- **@tanstack/react-query** - Server state management, caching, and synchronization
+- **Wouter** - Lightweight routing library
+
+### Forms & Validation
+- **react-hook-form** - Form state management
+- **@hookform/resolvers** - Form validation resolvers
+- **zod** - Schema validation (used with drizzle-zod for type-safe schema validation)
+- **drizzle-zod** - Generates Zod schemas from Drizzle tables
+
+### Database & ORM
+- **PostgreSQL** - Primary database (via @neondatabase/serverless for Neon DB compatibility)
+- **Drizzle ORM** - Type-safe SQL query builder and schema management
+- **drizzle-kit** - CLI tools for migrations and schema management
+
+### Charts & Visualization
+- **recharts** - Chart library for performance metrics and win rate visualizations
+
+### Date Handling
+- **date-fns** - Date manipulation and formatting
+
+### Development Tools
+- **Vite** - Build tool and dev server
+- **TypeScript** - Type safety across frontend and backend
+- **esbuild** - Fast JavaScript bundler for production builds
+- **@replit/vite-plugin-*** - Replit-specific development tools (error overlay, cartographer, dev banner)
+
+### Backend Dependencies
+- **Express** - Web server framework
+- **connect-pg-simple** - PostgreSQL session store for express-session (authentication)
+
+### Font Resources
+- **Google Fonts** - Inter (primary UI font), Merriweather (document titles), DM Sans, Fira Code, Geist Mono, Architects Daughter
