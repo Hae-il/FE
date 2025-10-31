@@ -1,21 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { Bell } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import AppSidebar from "@/components/AppSidebar";
-import ThemeToggle from "@/components/ThemeToggle";
-import { Card } from "@/components/ui/card";
-import { useLocation } from "wouter";
-import type { Engagement } from "@shared/schema";
-import { format } from "date-fns";
-
-export default function EngagementList() {
-  const [, setLocation] = useLocation();
-
-  const { data: engagements, isLoading } = useQuery<Engagement[]>({
-    queryKey: ['/api/engagements'],
-  });
 
   const style = {
     "--sidebar-width": "16rem",
