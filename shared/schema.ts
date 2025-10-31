@@ -152,3 +152,44 @@ export type InsertConsultationNote = z.infer<typeof insertConsultationNoteSchema
 export type ConsultationNote = typeof consultationNotes.$inferSelect;
 export type InsertConsultationFile = z.infer<typeof insertConsultationFileSchema>;
 export type ConsultationFile = typeof consultationFiles.$inferSelect;
+
+export const engagements = pgTable("engagements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  caseNumber: text("case_number").notNull(),
+  clientName: text("client_name").notNull(),
+  assignedAttorney: text("assigned_attorney").notNull(),
+  status: text("status").notNull(),
+  paymentDeadline: timestamp("payment_deadline").notNull(),
+  hasContract: integer("has_contract").notNull().default(0),
+  contractUrl: text("contract_url"),
+  amount: integer("amount"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const settlements = pgTable("settlements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  caseNumber: text("case_number").notNull(),
+  clientName: text("client_name").notNull(),
+  assignedAttorney: text("assigned_attorney").notNull(),
+  status: text("status").notNull(),
+  paymentDeadline: timestamp("payment_deadline").notNull(),
+  hasDocument: integer("has_document").notNull().default(0),
+  documentUrl: text("document_url"),
+  amount: integer("amount"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertEngagementSchema = createInsertSchema(engagements).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSettlementSchema = createInsertSchema(settlements).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertEngagement = z.infer<typeof insertEngagementSchema>;
+export type Engagement = typeof engagements.$inferSelect;
+export type InsertSettlement = z.infer<typeof insertSettlementSchema>;
+export type Settlement = typeof settlements.$inferSelect;

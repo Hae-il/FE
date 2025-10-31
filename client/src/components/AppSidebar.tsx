@@ -1,4 +1,4 @@
-import { Home, Briefcase, FolderCheck, Settings, Scale, MessageSquare, ChevronDown } from "lucide-react";
+import { Home, Briefcase, FolderCheck, Wallet, Settings, Scale, MessageSquare, ChevronDown } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -37,6 +37,11 @@ const menuItems = [
     title: "수임 관리",
     url: "/engagements",
     icon: FolderCheck,
+  },
+  {
+    title: "정산 관리",
+    url: "/settlements",
+    icon: Wallet,
   },
 ];
 

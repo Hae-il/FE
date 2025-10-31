@@ -8,7 +8,11 @@ import {
   type ConsultationNote,
   type InsertConsultationNote,
   type ConsultationFile,
-  type InsertConsultationFile
+  type InsertConsultationFile,
+  type Engagement,
+  type InsertEngagement,
+  type Settlement,
+  type InsertSettlement
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -33,6 +37,16 @@ export interface IStorage {
   getConsultationFiles(consultationId: string): Promise<ConsultationFile[]>;
   createConsultationFile(file: InsertConsultationFile): Promise<ConsultationFile>;
   deleteConsultationFile(id: string): Promise<boolean>;
+  
+  getEngagements(): Promise<Engagement[]>;
+  getEngagement(id: string): Promise<Engagement | undefined>;
+  createEngagement(engagement: InsertEngagement): Promise<Engagement>;
+  updateEngagementStatus(id: string, status: string): Promise<Engagement | undefined>;
+  
+  getSettlements(): Promise<Settlement[]>;
+  getSettlement(id: string): Promise<Settlement | undefined>;
+  createSettlement(settlement: InsertSettlement): Promise<Settlement>;
+  updateSettlementStatus(id: string, status: string): Promise<Settlement | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -41,6 +55,8 @@ export class MemStorage implements IStorage {
   private consultations: Map<string, Consultation>;
   private consultationNotes: Map<string, ConsultationNote>;
   private consultationFiles: Map<string, ConsultationFile>;
+  private engagements: Map<string, Engagement>;
+  private settlements: Map<string, Settlement>;
 
   constructor() {
     this.users = new Map();
@@ -48,6 +64,8 @@ export class MemStorage implements IStorage {
     this.consultations = new Map();
     this.consultationNotes = new Map();
     this.consultationFiles = new Map();
+    this.engagements = new Map();
+    this.settlements = new Map();
     this.seedData();
   }
 
@@ -141,6 +159,90 @@ export class MemStorage implements IStorage {
     };
 
     this.consultationNotes.set(mockNote.id, mockNote);
+    
+    // TODO: remove mock functionality - Seed mock engagements
+    const mockEngagements: Engagement[] = [
+      {
+        id: "eng-1",
+        caseNumber: "2024-045",
+        clientName: "정민수",
+        assignedAttorney: "김변호사",
+        status: "입금 완료",
+        paymentDeadline: new Date("2025-11-10T23:59:59"),
+        hasContract: 1,
+        contractUrl: "/documents/engagement-2024-045.pdf",
+        amount: 5000000,
+        createdAt: new Date("2025-10-28T09:00:00"),
+      },
+      {
+        id: "eng-2",
+        caseNumber: "2024-048",
+        clientName: "이영희",
+        assignedAttorney: "박변호사",
+        status: "입금 대기",
+        paymentDeadline: new Date("2025-11-15T23:59:59"),
+        hasContract: 0,
+        contractUrl: null,
+        amount: 3000000,
+        createdAt: new Date("2025-10-30T14:00:00"),
+      },
+      {
+        id: "eng-3",
+        caseNumber: "2024-052",
+        clientName: "김철수",
+        assignedAttorney: "이변호사",
+        status: "입금 대기",
+        paymentDeadline: new Date("2025-11-08T23:59:59"),
+        hasContract: 1,
+        contractUrl: "/documents/engagement-2024-052.pdf",
+        amount: 4000000,
+        createdAt: new Date("2025-11-01T10:00:00"),
+      },
+    ];
+
+    mockEngagements.forEach(e => this.engagements.set(e.id, e));
+
+    // TODO: remove mock functionality - Seed mock settlements
+    const mockSettlements: Settlement[] = [
+      {
+        id: "stl-1",
+        caseNumber: "2024-030",
+        clientName: "박민수",
+        assignedAttorney: "김변호사",
+        status: "입금 완료",
+        paymentDeadline: new Date("2025-11-05T23:59:59"),
+        hasDocument: 1,
+        documentUrl: "/documents/settlement-2024-030.pdf",
+        amount: 8000000,
+        createdAt: new Date("2025-10-25T09:00:00"),
+      },
+      {
+        id: "stl-2",
+        caseNumber: "2024-035",
+        clientName: "최지영",
+        assignedAttorney: "박변호사",
+        status: "입금 대기",
+        paymentDeadline: new Date("2025-11-12T23:59:59"),
+        hasDocument: 0,
+        documentUrl: null,
+        amount: 6000000,
+        createdAt: new Date("2025-10-28T11:00:00"),
+      },
+      {
+        id: "stl-3",
+        caseNumber: "2024-040",
+        clientName: "강현우",
+        assignedAttorney: "이변호사",
+        status: "입금 대기",
+        paymentDeadline: new Date("2025-11-20T23:59:59"),
+        hasDocument: 1,
+        documentUrl: "/documents/settlement-2024-040.pdf",
+        amount: 12000000,
+        createdAt: new Date("2025-11-02T15:00:00"),
+      },
+    ];
+
+    mockSettlements.forEach(s => this.settlements.set(s.id, s));
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -283,6 +385,70 @@ export class MemStorage implements IStorage {
 
   async deleteConsultationFile(id: string): Promise<boolean> {
     return this.consultationFiles.delete(id);
+  }
+
+  async getEngagements(): Promise<Engagement[]> {
+    return Array.from(this.engagements.values())
+      .sort((a, b) => b.createdAt!.getTime() - a.createdAt!.getTime());
+  }
+
+  async getEngagement(id: string): Promise<Engagement | undefined> {
+    return this.engagements.get(id);
+  }
+
+  async createEngagement(engagement: InsertEngagement): Promise<Engagement> {
+    const id = randomUUID();
+    const newEngagement: Engagement = {
+      ...engagement,
+      id,
+      hasContract: engagement.hasContract ?? 0,
+      contractUrl: engagement.contractUrl ?? null,
+      amount: engagement.amount ?? null,
+      createdAt: new Date(),
+    };
+    this.engagements.set(id, newEngagement);
+    return newEngagement;
+  }
+
+  async updateEngagementStatus(id: string, status: string): Promise<Engagement | undefined> {
+    const engagement = this.engagements.get(id);
+    if (!engagement) return undefined;
+    
+    engagement.status = status;
+    this.engagements.set(id, engagement);
+    return engagement;
+  }
+
+  async getSettlements(): Promise<Settlement[]> {
+    return Array.from(this.settlements.values())
+      .sort((a, b) => b.createdAt!.getTime() - a.createdAt!.getTime());
+  }
+
+  async getSettlement(id: string): Promise<Settlement | undefined> {
+    return this.settlements.get(id);
+  }
+
+  async createSettlement(settlement: InsertSettlement): Promise<Settlement> {
+    const id = randomUUID();
+    const newSettlement: Settlement = {
+      ...settlement,
+      id,
+      hasDocument: settlement.hasDocument ?? 0,
+      documentUrl: settlement.documentUrl ?? null,
+      amount: settlement.amount ?? null,
+      createdAt: new Date(),
+    };
+    this.settlements.set(id, newSettlement);
+    return newSettlement;
+  }
+
+  async updateSettlementStatus(id: string, status: string): Promise<Settlement | undefined> {
+    const settlement = this.settlements.get(id);
+    if (!settlement) return undefined;
+    
+    settlement.status = status;
+    this.settlements.set(id, settlement);
+    return settlement;
   }
 }
 
