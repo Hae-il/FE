@@ -1,3 +1,51 @@
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Bell } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import AppSidebar from "@/components/AppSidebar";
+import ThemeToggle from "@/components/ThemeToggle";
+import { Card } from "@/components/ui/card";
+import { useLocation } from "wouter";
+import type { Engagement } from "@shared/schema";
+import { format } from "date-fns";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+
+export default function EngagementList() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+
+  const { data: engagements, isLoading } = useQuery<Engagement[]>({
+    queryKey: ['/api/engagements'],
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      return await apiRequest('PATCH', `/api/engagements/${id}/status`, { status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/engagements'] });
+      toast({
+        title: "상태 변경 완료",
+        description: "수임 상태가 성공적으로 변경되었습니다.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "상태 변경 실패",
+        description: error.message || "상태 변경 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const style = {
     "--sidebar-width": "16rem",
@@ -56,16 +104,32 @@
                             <td className="py-4 px-4">{engagement.clientName}</td>
                             <td className="py-4 px-4">{engagement.assignedAttorney}</td>
                             <td className="py-4 px-4">
-                              <Badge 
-                                className={
-                                  engagement.status === "입금 완료"
-                                    ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                                    : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-                                }
-                                data-testid={`badge-status-${engagement.id}`}
+                              <Select
+                                value={engagement.status}
+                                onValueChange={(value) => updateStatusMutation.mutate({ id: engagement.id, status: value })}
+                                disabled={updateStatusMutation.isPending}
                               >
-                                {engagement.status}
-                              </Badge>
+                                <SelectTrigger 
+                                  className="w-32 h-8 border-0 focus:ring-0 focus:ring-offset-0"
+                                  data-testid={`select-status-${engagement.id}`}
+                                >
+                                  <SelectValue>
+                                    <Badge 
+                                      className={
+                                        engagement.status === "입금 완료"
+                                          ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 no-default-hover-elevate no-default-active-elevate"
+                                          : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 no-default-hover-elevate no-default-active-elevate"
+                                      }
+                                    >
+                                      {engagement.status}
+                                    </Badge>
+                                  </SelectValue>
+                                </SelectTrigger>
+                                <SelectContent data-testid={`select-content-status-${engagement.id}`}>
+                                  <SelectItem value="입금 대기" data-testid={`option-pending-${engagement.id}`}>입금 대기</SelectItem>
+                                  <SelectItem value="입금 완료" data-testid={`option-completed-${engagement.id}`}>입금 완료</SelectItem>
+                                </SelectContent>
+                              </Select>
                             </td>
                             <td className="py-4 px-4">
                               {engagement.hasContract === 0 ? (

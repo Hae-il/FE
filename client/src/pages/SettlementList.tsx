@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,12 +9,42 @@ import { Card } from "@/components/ui/card";
 import { useLocation } from "wouter";
 import type { Settlement } from "@shared/schema";
 import { format } from "date-fns";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 export default function SettlementList() {
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
 
   const { data: settlements, isLoading } = useQuery<Settlement[]>({
     queryKey: ['/api/settlements'],
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      return await apiRequest('PATCH', `/api/settlements/${id}/status`, { status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/settlements'] });
+      toast({
+        title: "상태 변경 완료",
+        description: "정산 상태가 성공적으로 변경되었습니다.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "상태 변경 실패",
+        description: error.message || "상태 변경 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
   });
 
   const style = {
@@ -74,16 +104,32 @@ export default function SettlementList() {
                             <td className="py-4 px-4">{settlement.clientName}</td>
                             <td className="py-4 px-4">{settlement.assignedAttorney}</td>
                             <td className="py-4 px-4">
-                              <Badge 
-                                className={
-                                  settlement.status === "입금 완료"
-                                    ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                                    : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-                                }
-                                data-testid={`badge-status-${settlement.id}`}
+                              <Select
+                                value={settlement.status}
+                                onValueChange={(value) => updateStatusMutation.mutate({ id: settlement.id, status: value })}
+                                disabled={updateStatusMutation.isPending}
                               >
-                                {settlement.status}
-                              </Badge>
+                                <SelectTrigger 
+                                  className="w-32 h-8 border-0 focus:ring-0 focus:ring-offset-0"
+                                  data-testid={`select-status-${settlement.id}`}
+                                >
+                                  <SelectValue>
+                                    <Badge 
+                                      className={
+                                        settlement.status === "입금 완료"
+                                          ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 no-default-hover-elevate no-default-active-elevate"
+                                          : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 no-default-hover-elevate no-default-active-elevate"
+                                      }
+                                    >
+                                      {settlement.status}
+                                    </Badge>
+                                  </SelectValue>
+                                </SelectTrigger>
+                                <SelectContent data-testid={`select-content-status-${settlement.id}`}>
+                                  <SelectItem value="입금 대기" data-testid={`option-pending-${settlement.id}`}>입금 대기</SelectItem>
+                                  <SelectItem value="입금 완료" data-testid={`option-completed-${settlement.id}`}>입금 완료</SelectItem>
+                                </SelectContent>
+                              </Select>
                             </td>
                             <td className="py-4 px-4">
                               {settlement.hasDocument === 0 ? (
