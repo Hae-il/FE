@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { queryClient } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { ArrowLeft } from "lucide-react";
 import type { Settlement } from "@shared/schema";
 
@@ -61,19 +61,10 @@ export default function SettlementDocumentCreate() {
         vatAmount: calculatedVAT.toString(),
         finalAmount: calculatedFinal.toString(),
       });
-      const response = await fetch(`/api/settlements/${id}/document`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          documentData,
-          paymentDeadline: data.paymentDate ? new Date(data.paymentDate).toISOString() : undefined,
-        }),
+      const response = await apiRequest("POST", `/api/settlements/${id}/document`, {
+        documentData,
+        paymentDeadline: data.paymentDate ? new Date(data.paymentDate).toISOString() : undefined,
       });
-      if (!response.ok) {
-        throw new Error("Failed to create document");
-      }
       return response.json();
     },
     onSuccess: () => {

@@ -41,6 +41,12 @@ Preferred communication style: Simple, everyday language.
 - `/consultation-reservations/:id` - Detailed view for approving/rejecting requests
 - `/consultations` - List of active consultations
 - `/consultations/:id` - Detailed consultation management
+- `/engagements` - List of engagements (수임)
+- `/engagements/:id/create-contract` - Create engagement contract
+- `/engagements/:id/contract` - View engagement contract
+- `/settlements` - List of settlements (정산)
+- `/settlements/:id/create-document` - Create settlement document
+- `/settlements/:id/document` - View settlement document
 
 **Layout Pattern**: Consistent layout across pages using:
 - Collapsible sidebar navigation (AppSidebar)
@@ -62,6 +68,12 @@ Preferred communication style: Simple, everyday language.
 - `GET/PATCH /api/consultations` - Manage active consultations
 - `GET/POST /api/consultations/:id/note` - Consultation notes CRUD
 - `GET/POST/DELETE /api/consultations/:id/files` - File attachments
+- `GET/POST/PATCH /api/engagements` - Manage engagements
+- `POST /api/engagements/:id/contract` - Create/update engagement contract
+- `GET /api/engagements/:id/contract` - Get engagement contract data
+- `GET/POST/PATCH /api/settlements` - Manage settlements
+- `POST /api/settlements/:id/document` - Create/update settlement document
+- `GET /api/settlements/:id/document` - Get settlement document data
 
 **Data Layer**: Currently using an in-memory storage implementation (`MemStorage`) with interface-based design (`IStorage`) allowing easy swapping to PostgreSQL implementation. The storage layer abstracts:
 - User management
@@ -69,6 +81,8 @@ Preferred communication style: Simple, everyday language.
 - Consultations
 - Consultation notes
 - File attachments
+- Engagements (수임) with contract management
+- Settlements (정산) with document management
 
 **Database Schema** (via Drizzle ORM):
 - `users` - Attorney and staff accounts

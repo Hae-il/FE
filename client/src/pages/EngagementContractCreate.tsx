@@ -58,19 +58,10 @@ export default function EngagementContractCreate() {
   const createContractMutation = useMutation({
     mutationFn: async (data: ContractFormData) => {
       const contractData = JSON.stringify(data);
-      const response = await fetch(`/api/engagements/${id}/contract`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          contractData,
-          paymentDeadline: data.paymentDate ? new Date(data.paymentDate).toISOString() : undefined,
-        }),
+      const response = await apiRequest("POST", `/api/engagements/${id}/contract`, {
+        contractData,
+        paymentDeadline: data.paymentDate ? new Date(data.paymentDate).toISOString() : undefined,
       });
-      if (!response.ok) {
-        throw new Error("Failed to create contract");
-      }
       return response.json();
     },
     onSuccess: () => {
