@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,11 +8,13 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, FileText, Upload, FileCheck } from "lucide-react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
-import type { Case, CourtDate } from "@shared/schema";
+import type { Case, CourtDate, Complaint } from "@shared/schema";
+import { ComplaintDialog } from "@/components/ComplaintDialog";
 
 export default function CaseDetailInProgress() {
   const params = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
+  const [complaintDialogOpen, setComplaintDialogOpen] = useState(false);
 
   const { data: caseData, isLoading: isLoadingCase, error: caseError } = useQuery<Case>({
     queryKey: ["/api/cases", params?.id],
@@ -29,6 +32,20 @@ export default function CaseDetailInProgress() {
       if (!response.ok) throw new Error("Failed to fetch court dates");
       return response.json();
     },
+  });
+
+  const { data: existingComplaint } = useQuery<Complaint | null>({
+    queryKey: ["/api/cases", params?.id, "complaint"],
+    queryFn: async () => {
+      const response = await fetch(`/api/complaints?caseId=${params?.id}`);
+      if (!response.ok) {
+        if (response.status === 404) return null;
+        throw new Error("Failed to fetch complaint");
+      }
+      const complaints = await response.json();
+      return complaints[0] || null;
+    },
+    enabled: Boolean(params?.id),
   });
 
   if (isLoadingCase) {
@@ -83,10 +100,11 @@ export default function CaseDetailInProgress() {
             <Button
               variant="default"
               className="flex-1"
+              onClick={() => setComplaintDialogOpen(true)}
               data-testid="button-create-complaint"
             >
               <FileText className="mr-2 h-4 w-4" />
-              소장작성
+              {existingComplaint ? "소장 수정" : "소장 작성"}
             </Button>
             <Button
               variant="default"
@@ -223,6 +241,16 @@ export default function CaseDetailInProgress() {
           </CardContent>
         </Card>
       </div>
+
+      {/* 소장 작성 다이얼로그 */}
+      {params?.id && (
+        <ComplaintDialog
+          open={complaintDialogOpen}
+          onOpenChange={setComplaintDialogOpen}
+          caseId={params.id}
+          existingComplaint={existingComplaint || undefined}
+        />
+      )}
     </div>
   );
 }
