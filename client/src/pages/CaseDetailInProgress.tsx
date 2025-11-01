@@ -1,0 +1,228 @@
+import { useQuery } from "@tanstack/react-query";
+import { useParams, useLocation } from "wouter";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { ArrowLeft, FileText, Upload, FileCheck } from "lucide-react";
+import { format } from "date-fns";
+import { ko } from "date-fns/locale";
+import type { Case, CourtDate } from "@shared/schema";
+
+export default function CaseDetailInProgress() {
+  const params = useParams<{ id: string }>();
+  const [, setLocation] = useLocation();
+
+  const { data: caseData, isLoading: isLoadingCase, error: caseError } = useQuery<Case>({
+    queryKey: ["/api/cases", params?.id],
+    queryFn: async () => {
+      const response = await fetch(`/api/cases/${params?.id}`);
+      if (!response.ok) throw new Error("Failed to fetch case");
+      return response.json();
+    },
+  });
+
+  const { data: courtDates = [], isLoading: isLoadingCourtDates, error: courtDatesError } = useQuery<CourtDate[]>({
+    queryKey: ["/api/cases", params?.id, "court-dates"],
+    queryFn: async () => {
+      const response = await fetch(`/api/cases/${params?.id}/court-dates`);
+      if (!response.ok) throw new Error("Failed to fetch court dates");
+      return response.json();
+    },
+  });
+
+  if (isLoadingCase) {
+    return (
+      <div className="flex items-center justify-center min-h-screen" data-testid="loading-case-detail">
+        <div className="text-lg">로딩 중...</div>
+      </div>
+    );
+  }
+
+  if (caseError) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-lg text-destructive">사건 정보를 불러오는데 실패했습니다.</div>
+      </div>
+    );
+  }
+
+  if (!caseData) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-lg">사건을 찾을 수 없습니다.</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto p-6 max-w-6xl">
+      <div className="flex items-center gap-4 mb-6">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setLocation("/cases/in-progress")}
+          data-testid="button-back"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <div className="flex-1">
+          <h1 className="text-3xl font-bold" data-testid="text-page-title">사건 상세 정보</h1>
+          <p className="text-muted-foreground">진행중인 사건</p>
+        </div>
+        <Badge variant="default" data-testid="badge-status">{caseData.status}</Badge>
+      </div>
+
+      <div className="space-y-6">
+        {/* 액션 버튼 */}
+        <Card>
+          <CardHeader>
+            <CardTitle>사건 관리</CardTitle>
+          </CardHeader>
+          <CardContent className="flex gap-4">
+            <Button
+              variant="default"
+              className="flex-1"
+              data-testid="button-create-complaint"
+            >
+              <FileText className="mr-2 h-4 w-4" />
+              소장작성
+            </Button>
+            <Button
+              variant="default"
+              className="flex-1"
+              data-testid="button-upload-document"
+            >
+              <Upload className="mr-2 h-4 w-4" />
+              소송문서 업로드
+            </Button>
+            <Button
+              variant="default"
+              className="flex-1"
+              data-testid="button-create-closure-report"
+            >
+              <FileCheck className="mr-2 h-4 w-4" />
+              종결보고서작성
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* 1. 기본 정보 */}
+        <Card>
+          <CardHeader>
+            <CardTitle>기본 정보</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <div className="text-sm text-muted-foreground mb-1">사건번호</div>
+                <div className="font-medium" data-testid="text-case-number">{caseData.caseNumber}</div>
+              </div>
+              <div>
+                <div className="text-sm text-muted-foreground mb-1">사건명</div>
+                <div className="font-medium" data-testid="text-case-name">{caseData.caseName}</div>
+              </div>
+              <div>
+                <div className="text-sm text-muted-foreground mb-1">사건유형</div>
+                <div className="font-medium" data-testid="text-case-type">{caseData.caseType}</div>
+              </div>
+              <div>
+                <div className="text-sm text-muted-foreground mb-1">담당변호사</div>
+                <div className="font-medium" data-testid="text-assigned-attorney">
+                  {caseData.assignedAttorney || "-"}
+                </div>
+              </div>
+              <div>
+                <div className="text-sm text-muted-foreground mb-1">의뢰인</div>
+                <div className="font-medium" data-testid="text-client-name">{caseData.clientName}</div>
+              </div>
+              <div>
+                <div className="text-sm text-muted-foreground mb-1">상대방정보</div>
+                <div className="font-medium" data-testid="text-opponent-info">
+                  {caseData.opponentInfo || "-"}
+                </div>
+              </div>
+              <div>
+                <div className="text-sm text-muted-foreground mb-1">수임일자</div>
+                <div className="font-medium" data-testid="text-engagement-date">
+                  {caseData.engagementDate 
+                    ? format(new Date(caseData.engagementDate), "PPP", { locale: ko })
+                    : "-"}
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 2. 사건 개요 */}
+        <Card>
+          <CardHeader>
+            <CardTitle>사건 개요</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <div className="text-sm font-semibold text-muted-foreground mb-2">사건의 배경 및 경위</div>
+              <div className="whitespace-pre-wrap" data-testid="text-case-background">
+                {caseData.caseBackground || "-"}
+              </div>
+            </div>
+            <Separator />
+            <div>
+              <div className="text-sm font-semibold text-muted-foreground mb-2">주요 쟁점 및 법적 쟁점 요약</div>
+              <div className="whitespace-pre-wrap" data-testid="text-legal-issues">
+                {caseData.legalIssues || "-"}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* 3. 사건 진행결과 (재판진행일정 포함) */}
+        <Card>
+          <CardHeader>
+            <CardTitle>사건 진행결과</CardTitle>
+            <CardDescription>재판 일정 및 진행 상황</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {courtDatesError ? (
+              <div className="text-center py-8 text-destructive">
+                재판 일정을 불러오는데 실패했습니다.
+              </div>
+            ) : isLoadingCourtDates ? (
+              <div className="text-center py-8 text-muted-foreground">
+                재판 일정을 불러오는 중...
+              </div>
+            ) : courtDates.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                예정된 재판 일정이 없습니다.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {courtDates.map((courtDate) => (
+                  <div
+                    key={courtDate.id}
+                    className="flex items-start gap-4 p-4 border rounded-lg"
+                    data-testid={`court-date-${courtDate.id}`}
+                  >
+                    <div className="flex-1">
+                      <div className="font-semibold mb-1" data-testid={`court-type-${courtDate.id}`}>
+                        {courtDate.type}
+                      </div>
+                      <div className="text-sm text-muted-foreground space-y-1">
+                        <div data-testid={`court-date-time-${courtDate.id}`}>
+                          📅 {format(new Date(courtDate.date), "PPP (eee) HH:mm", { locale: ko })}
+                        </div>
+                        <div data-testid={`court-location-${courtDate.id}`}>
+                          📍 {courtDate.location}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
