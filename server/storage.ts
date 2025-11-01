@@ -15,7 +15,13 @@ import {
   type Engagement,
   type InsertEngagement,
   type Settlement,
-  type InsertSettlement
+  type InsertSettlement,
+  type Complaint,
+  type InsertComplaint,
+  type CaseDocument,
+  type InsertCaseDocument,
+  type CourtDate,
+  type InsertCourtDate
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -61,6 +67,17 @@ export interface IStorage {
   createSettlement(settlement: InsertSettlement): Promise<Settlement>;
   updateSettlementStatus(id: string, status: string): Promise<Settlement | undefined>;
   updateSettlementDocument(id: string, documentData: string, paymentDeadline?: Date): Promise<Settlement | undefined>;
+  
+  getComplaint(caseId: string): Promise<Complaint | undefined>;
+  createOrUpdateComplaint(complaint: InsertComplaint): Promise<Complaint>;
+  
+  getCaseDocuments(caseId: string): Promise<CaseDocument[]>;
+  createCaseDocument(document: InsertCaseDocument): Promise<CaseDocument>;
+  deleteCaseDocument(id: string): Promise<boolean>;
+  
+  getCourtDatesByCaseId(caseId: string): Promise<CourtDate[]>;
+  createCourtDate(courtDate: InsertCourtDate): Promise<CourtDate>;
+  deleteCourtDate(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -72,6 +89,9 @@ export class MemStorage implements IStorage {
   private consultationFiles: Map<string, ConsultationFile>;
   private engagements: Map<string, Engagement>;
   private settlements: Map<string, Settlement>;
+  private complaints: Map<string, Complaint>;
+  private caseDocuments: Map<string, CaseDocument>;
+  private courtDates: Map<string, CourtDate>;
 
   constructor() {
     this.users = new Map();
@@ -82,6 +102,9 @@ export class MemStorage implements IStorage {
     this.consultationFiles = new Map();
     this.engagements = new Map();
     this.settlements = new Map();
+    this.complaints = new Map();
+    this.caseDocuments = new Map();
+    this.courtDates = new Map();
     this.seedData();
   }
 
@@ -814,6 +837,85 @@ export class MemStorage implements IStorage {
     }
     this.settlements.set(id, settlement);
     return settlement;
+  }
+
+  async getComplaint(caseId: string): Promise<Complaint | undefined> {
+    return Array.from(this.complaints.values()).find(c => c.caseId === caseId);
+  }
+
+  async createOrUpdateComplaint(complaint: InsertComplaint): Promise<Complaint> {
+    const existing = await this.getComplaint(complaint.caseId);
+    
+    if (existing) {
+      const updated: Complaint = {
+        ...existing,
+        ...complaint,
+        updatedAt: new Date(),
+      };
+      this.complaints.set(existing.id, updated);
+      return updated;
+    }
+    
+    const id = randomUUID();
+    const newComplaint: Complaint = {
+      ...complaint,
+      id,
+      plaintiffIdNumber: complaint.plaintiffIdNumber ?? null,
+      plaintiffAddress: complaint.plaintiffAddress ?? null,
+      plaintiffPhone: complaint.plaintiffPhone ?? null,
+      defendantIdNumber: complaint.defendantIdNumber ?? null,
+      defendantAddress: complaint.defendantAddress ?? null,
+      defendantPhone: complaint.defendantPhone ?? null,
+      defendantDeliveryAddress: complaint.defendantDeliveryAddress ?? null,
+      evidenceList: complaint.evidenceList ?? null,
+      attachmentsList: complaint.attachmentsList ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.complaints.set(id, newComplaint);
+    return newComplaint;
+  }
+
+  async getCaseDocuments(caseId: string): Promise<CaseDocument[]> {
+    return Array.from(this.caseDocuments.values())
+      .filter(d => d.caseId === caseId)
+      .sort((a, b) => b.uploadedAt!.getTime() - a.uploadedAt!.getTime());
+  }
+
+  async createCaseDocument(document: InsertCaseDocument): Promise<CaseDocument> {
+    const id = randomUUID();
+    const newDocument: CaseDocument = {
+      ...document,
+      id,
+      fileSize: document.fileSize ?? null,
+      uploadedAt: new Date(),
+    };
+    this.caseDocuments.set(id, newDocument);
+    return newDocument;
+  }
+
+  async deleteCaseDocument(id: string): Promise<boolean> {
+    return this.caseDocuments.delete(id);
+  }
+
+  async getCourtDatesByCaseId(caseId: string): Promise<CourtDate[]> {
+    return Array.from(this.courtDates.values())
+      .filter(d => d.caseId === caseId)
+      .sort((a, b) => a.date.getTime() - b.date.getTime());
+  }
+
+  async createCourtDate(courtDate: InsertCourtDate): Promise<CourtDate> {
+    const id = randomUUID();
+    const newCourtDate: CourtDate = {
+      ...courtDate,
+      id,
+    };
+    this.courtDates.set(id, newCourtDate);
+    return newCourtDate;
+  }
+
+  async deleteCourtDate(id: string): Promise<boolean> {
+    return this.courtDates.delete(id);
   }
 }
 

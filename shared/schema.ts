@@ -212,3 +212,53 @@ export type InsertEngagement = z.infer<typeof insertEngagementSchema>;
 export type Engagement = typeof engagements.$inferSelect;
 export type InsertSettlement = z.infer<typeof insertSettlementSchema>;
 export type Settlement = typeof settlements.$inferSelect;
+
+export const complaints = pgTable("complaints", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  caseId: varchar("case_id").notNull(),
+  plaintiffName: text("plaintiff_name").notNull(),
+  plaintiffIdNumber: text("plaintiff_id_number"),
+  plaintiffAddress: text("plaintiff_address"),
+  plaintiffPhone: text("plaintiff_phone"),
+  defendantName: text("defendant_name").notNull(),
+  defendantIdNumber: text("defendant_id_number"),
+  defendantAddress: text("defendant_address"),
+  defendantPhone: text("defendant_phone"),
+  defendantDeliveryAddress: text("defendant_delivery_address"),
+  claimAmount: text("claim_amount").notNull(),
+  claimDetails: text("claim_details").notNull(),
+  incidentDetails: text("incident_details").notNull(),
+  damageDetails: text("damage_details").notNull(),
+  damageCalculation: text("damage_calculation").notNull(),
+  liabilityBasis: text("liability_basis").notNull(),
+  evidenceList: text("evidence_list"),
+  attachmentsList: text("attachments_list"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const caseDocuments = pgTable("case_documents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  caseId: varchar("case_id").notNull(),
+  documentType: text("document_type").notNull(),
+  fileName: text("file_name").notNull(),
+  fileUrl: text("file_url").notNull(),
+  fileSize: integer("file_size"),
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+});
+
+export const insertComplaintSchema = createInsertSchema(complaints).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCaseDocumentSchema = createInsertSchema(caseDocuments).omit({
+  id: true,
+  uploadedAt: true,
+});
+
+export type InsertComplaint = z.infer<typeof insertComplaintSchema>;
+export type Complaint = typeof complaints.$inferSelect;
+export type InsertCaseDocument = z.infer<typeof insertCaseDocumentSchema>;
+export type CaseDocument = typeof caseDocuments.$inferSelect;
