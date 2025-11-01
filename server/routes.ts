@@ -80,6 +80,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/cases/:id/assign", async (req, res) => {
+    try {
+      const { attorney } = req.body;
+      if (!attorney || typeof attorney !== "string") {
+        return res.status(400).json({ error: "Attorney name is required" });
+      }
+      const updated = await storage.assignCaseToAttorney(req.params.id, attorney);
+      if (!updated) {
+        return res.status(404).json({ error: "Case not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      if (error instanceof Error) {
+        return res.status(400).json({ error: error.message });
+      }
+      throw error;
+    }
+  });
+
+  app.post("/api/cases/:id/approve-assignment", async (req, res) => {
+    try {
+      const updated = await storage.approveAssignment(req.params.id);
+      if (!updated) {
+        return res.status(404).json({ error: "Case not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      if (error instanceof Error) {
+        return res.status(400).json({ error: error.message });
+      }
+      throw error;
+    }
+  });
+
+  app.post("/api/cases/:id/reject-assignment", async (req, res) => {
+    try {
+      const updated = await storage.rejectAssignment(req.params.id);
+      if (!updated) {
+        return res.status(404).json({ error: "Case not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      if (error instanceof Error) {
+        return res.status(400).json({ error: error.message });
+      }
+      throw error;
+    }
+  });
+
   // Consultation Reservations
   app.get("/api/consultation-reservations", async (req, res) => {
     const reservations = await storage.getConsultationReservations();
