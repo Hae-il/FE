@@ -47,6 +47,9 @@ export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
 });
 
+export const CASE_STATUSES = ["미배정", "요청됨", "진행중", "완료"] as const;
+export type CaseStatus = typeof CASE_STATUSES[number];
+
 export const insertCaseSchema = createInsertSchema(cases).omit({
   id: true,
   createdAt: true,

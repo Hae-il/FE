@@ -3,6 +3,7 @@ import {
   type InsertUser,
   type Case,
   type InsertCase,
+  CASE_STATUSES,
   type ConsultationReservation,
   type InsertConsultationReservation,
   type Consultation,
@@ -416,9 +417,17 @@ export class MemStorage implements IStorage {
   }
 
   async createCase(caseData: InsertCase): Promise<Case> {
+    // Use default status only if undefined or null (not for empty string)
+    const status = caseData.status ?? "미배정";
+    
+    if (!CASE_STATUSES.includes(status as any)) {
+      throw new Error(`Invalid case status: ${status}. Must be one of: ${CASE_STATUSES.join(", ")}`);
+    }
+    
     const id = randomUUID();
     const newCase: Case = {
       ...caseData,
+      status,
       id,
       nextAction: caseData.nextAction ?? null,
       nextActionDate: caseData.nextActionDate ?? null,
@@ -429,6 +438,10 @@ export class MemStorage implements IStorage {
   }
 
   async updateCaseStatus(id: string, status: string): Promise<Case | undefined> {
+    if (!CASE_STATUSES.includes(status as any)) {
+      throw new Error(`Invalid case status: ${status}. Must be one of: ${CASE_STATUSES.join(", ")}`);
+    }
+    
     const caseItem = this.cases.get(id);
     if (!caseItem) return undefined;
     
@@ -438,6 +451,11 @@ export class MemStorage implements IStorage {
   }
 
   async updateCase(id: string, updates: Partial<InsertCase>): Promise<Case | undefined> {
+    // Validate status if it's being updated
+    if (updates.status !== undefined && !CASE_STATUSES.includes(updates.status as any)) {
+      throw new Error(`Invalid case status: ${updates.status}. Must be one of: ${CASE_STATUSES.join(", ")}`);
+    }
+    
     const caseItem = this.cases.get(id);
     if (!caseItem) return undefined;
     

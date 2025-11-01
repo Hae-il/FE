@@ -1,8 +1,17 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertCaseSchema, CASE_STATUSES } from "@shared/schema";
+import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Case status validation using shared constants
+  const caseStatusSchema = z.enum(CASE_STATUSES);
+  // Create case schema with optional status for POST endpoint
+  const createCaseSchema = insertCaseSchema.extend({
+    status: z.string().optional(),
+  }).strict();
+
   // Cases
   app.get("/api/cases", async (req, res) => {
     const cases = await storage.getCases();
@@ -18,25 +27,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post("/api/cases", async (req, res) => {
-    const newCase = await storage.createCase(req.body);
-    res.json(newCase);
+    try {
+      const validated = createCaseSchema.parse(req.body);
+      // Use default status only if undefined or null (not for empty string)
+      const status = validated.status ?? "미배정";
+      // Validate status is one of allowed values
+      caseStatusSchema.parse(status);
+      const newCase = await storage.createCase({ ...validated, status });
+      res.json(newCase);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid case data", details: error.errors });
+      }
+      throw error;
+    }
   });
 
   app.patch("/api/cases/:id/status", async (req, res) => {
-    const { status } = req.body;
-    const updated = await storage.updateCaseStatus(req.params.id, status);
-    if (!updated) {
-      return res.status(404).json({ error: "Case not found" });
+    try {
+      const { status } = req.body;
+      const validatedStatus = caseStatusSchema.parse(status);
+      const updated = await storage.updateCaseStatus(req.params.id, validatedStatus);
+      if (!updated) {
+        return res.status(404).json({ error: "Case not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid status value", details: error.errors });
+      }
+      throw error;
     }
-    res.json(updated);
   });
 
   app.patch("/api/cases/:id", async (req, res) => {
-    const updated = await storage.updateCase(req.params.id, req.body);
-    if (!updated) {
-      return res.status(404).json({ error: "Case not found" });
+    try {
+      const validated = insertCaseSchema.partial().strict().parse(req.body);
+      // If status is being updated, validate it
+      if (validated.status !== undefined) {
+        caseStatusSchema.parse(validated.status);
+      }
+      const updated = await storage.updateCase(req.params.id, validated);
+      if (!updated) {
+        return res.status(404).json({ error: "Case not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid case data", details: error.errors });
+      }
+      throw error;
     }
-    res.json(updated);
   });
 
   // Consultation Reservations
