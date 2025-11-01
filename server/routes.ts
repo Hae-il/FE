@@ -1,7 +1,13 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCaseSchema, CASE_STATUSES } from "@shared/schema";
+import { 
+  insertCaseSchema, 
+  CASE_STATUSES,
+  insertComplaintSchema,
+  insertCaseDocumentSchema,
+  insertCourtDateSchema
+} from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -366,6 +372,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
       hasDocument: settlement.hasDocument,
       paymentDeadline: settlement.paymentDeadline,
     });
+  });
+
+  // Complaints
+  app.get("/api/cases/:caseId/complaint", async (req, res) => {
+    const complaint = await storage.getComplaint(req.params.caseId);
+    if (!complaint) {
+      return res.status(404).json({ error: "Complaint not found" });
+    }
+    res.json(complaint);
+  });
+
+  app.post("/api/cases/:caseId/complaint", async (req, res) => {
+    try {
+      const validated = insertComplaintSchema.parse({
+        ...req.body,
+        caseId: req.params.caseId,
+      });
+      const complaint = await storage.createOrUpdateComplaint(validated);
+      res.json(complaint);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid complaint data", details: error.errors });
+      }
+      throw error;
+    }
+  });
+
+  // Case Documents
+  app.get("/api/cases/:caseId/documents", async (req, res) => {
+    const documents = await storage.getCaseDocuments(req.params.caseId);
+    res.json(documents);
+  });
+
+  app.post("/api/cases/:caseId/documents", async (req, res) => {
+    try {
+      const validated = insertCaseDocumentSchema.parse({
+        ...req.body,
+        caseId: req.params.caseId,
+      });
+      const document = await storage.createCaseDocument(validated);
+      res.json(document);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid document data", details: error.errors });
+      }
+      throw error;
+    }
+  });
+
+  app.delete("/api/cases/documents/:id", async (req, res) => {
+    const deleted = await storage.deleteCaseDocument(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: "Document not found" });
+    }
+    res.json({ success: true });
+  });
+
+  // Court Dates
+  app.get("/api/cases/:caseId/court-dates", async (req, res) => {
+    const courtDates = await storage.getCourtDatesByCaseId(req.params.caseId);
+    res.json(courtDates);
+  });
+
+  app.post("/api/cases/:caseId/court-dates", async (req, res) => {
+    try {
+      const validated = insertCourtDateSchema.parse({
+        ...req.body,
+        caseId: req.params.caseId,
+      });
+      const courtDate = await storage.createCourtDate(validated);
+      res.json(courtDate);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid court date data", details: error.errors });
+      }
+      throw error;
+    }
+  });
+
+  app.delete("/api/cases/court-dates/:id", async (req, res) => {
+    const deleted = await storage.deleteCourtDate(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: "Court date not found" });
+    }
+    res.json({ success: true });
   });
 
   const httpServer = createServer(app);
