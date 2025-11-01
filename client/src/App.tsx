@@ -9,6 +9,7 @@ import Dashboard from "@/pages/Dashboard";
 import CaseList from "@/pages/CaseList";
 import CaseDetailUnassigned from "@/pages/CaseDetailUnassigned";
 import CaseDetailRequested from "@/pages/CaseDetailRequested";
+import CaseDetailInProgress from "@/pages/CaseDetailInProgress";
 import ConsultationReservationList from "@/pages/ConsultationReservationList";
 import ConsultationReservationDetail from "@/pages/ConsultationReservationDetail";
 import ConsultationList from "@/pages/ConsultationList";
@@ -27,6 +28,7 @@ function Router() {
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/cases/unassigned/:id" component={CaseDetailUnassigned} />
       <Route path="/cases/requested/:id" component={CaseDetailRequested} />
+      <Route path="/cases/in-progress/:id" component={CaseDetailInProgress} />
       <Route path="/cases/unassigned" component={CaseList} />
       <Route path="/cases/requested" component={CaseList} />
       <Route path="/cases/in-progress" component={CaseList} />
