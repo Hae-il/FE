@@ -13,6 +13,7 @@ import {
   SidebarMenuSubButton,
   SidebarHeader,
   SidebarFooter,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -20,7 +21,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 const menuItems = [
   {
@@ -47,6 +48,14 @@ interface AppSidebarProps {
 }
 
 export default function AppSidebar({ currentPath = "/", userName = "박지민", userRole = "변호사" }: AppSidebarProps) {
+  const [, setLocation] = useLocation();
+  const { setOpenMobile, isMobile } = useSidebar();
+
+  const handleSubMenuClick = (href: string) => {
+    setLocation(href);
+    // 모바일에서는 사이드바를 닫지 않음
+  };
+
   return (
     <Sidebar data-testid="sidebar-main">
       <SidebarHeader className="p-4 border-b border-sidebar-border">
@@ -88,31 +97,39 @@ export default function AppSidebar({ currentPath = "/", userName = "박지민", 
                   <CollapsibleContent>
                     <SidebarMenuSub>
                       <SidebarMenuSubItem>
-                        <SidebarMenuSubButton asChild isActive={currentPath === '/cases/unassigned'} data-testid="link-cases-unassigned">
-                          <Link href="/cases/unassigned">
-                            <span>미배정사건</span>
-                          </Link>
+                        <SidebarMenuSubButton 
+                          onClick={() => handleSubMenuClick('/cases/unassigned')} 
+                          isActive={currentPath === '/cases/unassigned'} 
+                          data-testid="link-cases-unassigned"
+                        >
+                          <span>미배정사건</span>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
-                        <SidebarMenuSubButton asChild isActive={currentPath === '/cases/requested'} data-testid="link-cases-requested">
-                          <Link href="/cases/requested">
-                            <span>요청된사건</span>
-                          </Link>
+                        <SidebarMenuSubButton 
+                          onClick={() => handleSubMenuClick('/cases/requested')} 
+                          isActive={currentPath === '/cases/requested'} 
+                          data-testid="link-cases-requested"
+                        >
+                          <span>요청된사건</span>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
-                        <SidebarMenuSubButton asChild isActive={currentPath === '/cases/in-progress'} data-testid="link-cases-in-progress">
-                          <Link href="/cases/in-progress">
-                            <span>진행중인사건</span>
-                          </Link>
+                        <SidebarMenuSubButton 
+                          onClick={() => handleSubMenuClick('/cases/in-progress')} 
+                          isActive={currentPath === '/cases/in-progress'} 
+                          data-testid="link-cases-in-progress"
+                        >
+                          <span>진행중인사건</span>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
-                        <SidebarMenuSubButton asChild isActive={currentPath === '/cases/completed'} data-testid="link-cases-completed">
-                          <Link href="/cases/completed">
-                            <span>완료된사건</span>
-                          </Link>
+                        <SidebarMenuSubButton 
+                          onClick={() => handleSubMenuClick('/cases/completed')} 
+                          isActive={currentPath === '/cases/completed'} 
+                          data-testid="link-cases-completed"
+                        >
+                          <span>완료된사건</span>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     </SidebarMenuSub>
@@ -132,17 +149,21 @@ export default function AppSidebar({ currentPath = "/", userName = "박지민", 
                   <CollapsibleContent>
                     <SidebarMenuSub>
                       <SidebarMenuSubItem>
-                        <SidebarMenuSubButton asChild isActive={currentPath === '/consultation-reservations'} data-testid="link-consultation-reservations">
-                          <Link href="/consultation-reservations">
-                            <span>상담예약관리</span>
-                          </Link>
+                        <SidebarMenuSubButton 
+                          onClick={() => handleSubMenuClick('/consultation-reservations')} 
+                          isActive={currentPath === '/consultation-reservations'} 
+                          data-testid="link-consultation-reservations"
+                        >
+                          <span>상담예약관리</span>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                       <SidebarMenuSubItem>
-                        <SidebarMenuSubButton asChild isActive={currentPath === '/consultations'} data-testid="link-consultations">
-                          <Link href="/consultations">
-                            <span>상담진행관리</span>
-                          </Link>
+                        <SidebarMenuSubButton 
+                          onClick={() => handleSubMenuClick('/consultations')} 
+                          isActive={currentPath === '/consultations'} 
+                          data-testid="link-consultations"
+                        >
+                          <span>상담진행관리</span>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     </SidebarMenuSub>
