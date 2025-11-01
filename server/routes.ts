@@ -3,6 +3,42 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Cases
+  app.get("/api/cases", async (req, res) => {
+    const cases = await storage.getCases();
+    res.json(cases);
+  });
+
+  app.get("/api/cases/:id", async (req, res) => {
+    const caseItem = await storage.getCase(req.params.id);
+    if (!caseItem) {
+      return res.status(404).json({ error: "Case not found" });
+    }
+    res.json(caseItem);
+  });
+
+  app.post("/api/cases", async (req, res) => {
+    const newCase = await storage.createCase(req.body);
+    res.json(newCase);
+  });
+
+  app.patch("/api/cases/:id/status", async (req, res) => {
+    const { status } = req.body;
+    const updated = await storage.updateCaseStatus(req.params.id, status);
+    if (!updated) {
+      return res.status(404).json({ error: "Case not found" });
+    }
+    res.json(updated);
+  });
+
+  app.patch("/api/cases/:id", async (req, res) => {
+    const updated = await storage.updateCase(req.params.id, req.body);
+    if (!updated) {
+      return res.status(404).json({ error: "Case not found" });
+    }
+    res.json(updated);
+  });
+
   // Consultation Reservations
   app.get("/api/consultation-reservations", async (req, res) => {
     const reservations = await storage.getConsultationReservations();

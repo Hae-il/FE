@@ -1,6 +1,8 @@
 import { 
   type User, 
   type InsertUser,
+  type Case,
+  type InsertCase,
   type ConsultationReservation,
   type InsertConsultationReservation,
   type Consultation,
@@ -20,6 +22,12 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  getCases(): Promise<Case[]>;
+  getCase(id: string): Promise<Case | undefined>;
+  createCase(caseData: InsertCase): Promise<Case>;
+  updateCaseStatus(id: string, status: string): Promise<Case | undefined>;
+  updateCase(id: string, updates: Partial<InsertCase>): Promise<Case | undefined>;
   
   getConsultationReservations(): Promise<ConsultationReservation[]>;
   getConsultationReservation(id: string): Promise<ConsultationReservation | undefined>;
@@ -53,6 +61,7 @@ export interface IStorage {
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
+  private cases: Map<string, Case>;
   private consultationReservations: Map<string, ConsultationReservation>;
   private consultations: Map<string, Consultation>;
   private consultationNotes: Map<string, ConsultationNote>;
@@ -62,6 +71,7 @@ export class MemStorage implements IStorage {
 
   constructor() {
     this.users = new Map();
+    this.cases = new Map();
     this.consultationReservations = new Map();
     this.consultations = new Map();
     this.consultationNotes = new Map();
@@ -272,6 +282,111 @@ export class MemStorage implements IStorage {
     ];
 
     mockSettlements.forEach(s => this.settlements.set(s.id, s));
+
+    // TODO: remove mock functionality - Seed mock cases
+    const mockCases: Case[] = [
+      {
+        id: "case-1",
+        caseNumber: "2024-101",
+        clientName: "홍길동",
+        caseType: "차량 대 차량 사고",
+        status: "미배정",
+        assignedAttorney: "미배정",
+        nextAction: "변호사 배정 필요",
+        nextActionDate: new Date("2025-11-08T10:00:00"),
+        createdAt: new Date("2025-11-01T09:00:00"),
+      },
+      {
+        id: "case-2",
+        caseNumber: "2024-102",
+        clientName: "김서연",
+        caseType: "보행자 사고",
+        status: "미배정",
+        assignedAttorney: "미배정",
+        nextAction: "사건 검토 후 배정",
+        nextActionDate: new Date("2025-11-09T14:00:00"),
+        createdAt: new Date("2025-11-02T11:00:00"),
+      },
+      {
+        id: "case-3",
+        caseNumber: "2024-103",
+        clientName: "이준호",
+        caseType: "오토바이 사고",
+        status: "요청됨",
+        assignedAttorney: "김변호사",
+        nextAction: "초기 상담 일정 조율",
+        nextActionDate: new Date("2025-11-10T10:00:00"),
+        createdAt: new Date("2025-11-03T10:00:00"),
+      },
+      {
+        id: "case-4",
+        caseNumber: "2024-104",
+        clientName: "박지은",
+        caseType: "차량 대 보행자 사고",
+        status: "요청됨",
+        assignedAttorney: "박변호사",
+        nextAction: "사고 현장 조사",
+        nextActionDate: new Date("2025-11-11T09:00:00"),
+        createdAt: new Date("2025-11-03T15:00:00"),
+      },
+      {
+        id: "case-5",
+        caseNumber: "2024-105",
+        clientName: "정우진",
+        caseType: "차량 대 차량 사고",
+        status: "진행중",
+        assignedAttorney: "김변호사",
+        nextAction: "보험사 협상",
+        nextActionDate: new Date("2025-11-12T14:00:00"),
+        createdAt: new Date("2025-10-28T09:00:00"),
+      },
+      {
+        id: "case-6",
+        caseNumber: "2024-106",
+        clientName: "최민지",
+        caseType: "보행자 사고",
+        status: "진행중",
+        assignedAttorney: "이변호사",
+        nextAction: "재판 준비",
+        nextActionDate: new Date("2025-11-15T10:00:00"),
+        createdAt: new Date("2025-10-25T11:00:00"),
+      },
+      {
+        id: "case-7",
+        caseNumber: "2024-107",
+        clientName: "강태현",
+        caseType: "오토바이 사고",
+        status: "진행중",
+        assignedAttorney: "박변호사",
+        nextAction: "증거 자료 수집",
+        nextActionDate: new Date("2025-11-13T11:00:00"),
+        createdAt: new Date("2025-10-30T14:00:00"),
+      },
+      {
+        id: "case-8",
+        caseNumber: "2024-108",
+        clientName: "윤서아",
+        caseType: "차량 대 차량 사고",
+        status: "완료",
+        assignedAttorney: "김변호사",
+        nextAction: null,
+        nextActionDate: null,
+        createdAt: new Date("2025-09-15T09:00:00"),
+      },
+      {
+        id: "case-9",
+        caseNumber: "2024-109",
+        clientName: "조현우",
+        caseType: "보행자 사고",
+        status: "완료",
+        assignedAttorney: "이변호사",
+        nextAction: null,
+        nextActionDate: null,
+        createdAt: new Date("2025-09-20T10:00:00"),
+      },
+    ];
+
+    mockCases.forEach(c => this.cases.set(c.id, c));
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -289,6 +404,49 @@ export class MemStorage implements IStorage {
     const user: User = { ...insertUser, id, avatar: insertUser.avatar ?? null };
     this.users.set(id, user);
     return user;
+  }
+
+  async getCases(): Promise<Case[]> {
+    return Array.from(this.cases.values())
+      .sort((a, b) => b.createdAt!.getTime() - a.createdAt!.getTime());
+  }
+
+  async getCase(id: string): Promise<Case | undefined> {
+    return this.cases.get(id);
+  }
+
+  async createCase(caseData: InsertCase): Promise<Case> {
+    const id = randomUUID();
+    const newCase: Case = {
+      ...caseData,
+      id,
+      nextAction: caseData.nextAction ?? null,
+      nextActionDate: caseData.nextActionDate ?? null,
+      createdAt: new Date(),
+    };
+    this.cases.set(id, newCase);
+    return newCase;
+  }
+
+  async updateCaseStatus(id: string, status: string): Promise<Case | undefined> {
+    const caseItem = this.cases.get(id);
+    if (!caseItem) return undefined;
+    
+    caseItem.status = status;
+    this.cases.set(id, caseItem);
+    return caseItem;
+  }
+
+  async updateCase(id: string, updates: Partial<InsertCase>): Promise<Case | undefined> {
+    const caseItem = this.cases.get(id);
+    if (!caseItem) return undefined;
+    
+    const updated: Case = {
+      ...caseItem,
+      ...updates,
+    };
+    this.cases.set(id, updated);
+    return updated;
   }
 
   async getConsultationReservations(): Promise<ConsultationReservation[]> {
