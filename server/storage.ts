@@ -990,10 +990,21 @@ export class MemStorage implements IStorage {
     
     const id = randomUUID();
     const newReport: ClosureReport = {
-      ...report,
       id,
+      caseId: report.caseId,
+      caseBackground: report.caseBackground ?? null,
+      legalIssuesSummary: report.legalIssuesSummary ?? null,
+      progressResult: report.progressResult ?? null,
+      judgmentSummary: report.judgmentSummary ?? null,
+      judgmentKeyPoints: report.judgmentKeyPoints ?? null,
+      awardedAmount: report.awardedAmount ?? null,
+      judgmentAttachment: report.judgmentAttachment ?? null,
+      clientCommunication: report.clientCommunication ?? null,
+      followUpActions: report.followUpActions ?? null,
+      financialSettlement: report.financialSettlement ?? null,
       totalCost: report.totalCost ?? null,
-      nextActions: report.nextActions ?? null,
+      internalEvaluation: report.internalEvaluation ?? null,
+      attachmentsList: report.attachmentsList ?? null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };

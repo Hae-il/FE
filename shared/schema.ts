@@ -256,11 +256,34 @@ export const insertComplaintSchema = createInsertSchema(complaints).omit({
 export const closureReports = pgTable("closure_reports", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   caseId: varchar("case_id").notNull().unique(),
-  caseSummary: text("case_summary").notNull(),
-  progressHistory: text("progress_history").notNull(),
-  outcome: text("outcome").notNull(),
+  
+  // 섹션 2: 사건 개요
+  caseBackground: text("case_background"),
+  legalIssuesSummary: text("legal_issues_summary"),
+  
+  // 섹션 3: 사건 진행결과
+  progressResult: text("progress_result"),
+  
+  // 섹션 4: 판결요지/결과요약
+  judgmentSummary: text("judgment_summary"),
+  judgmentKeyPoints: text("judgment_key_points"),
+  awardedAmount: integer("awarded_amount"),
+  judgmentAttachment: text("judgment_attachment"),
+  
+  // 섹션 5: 의뢰인통보 및 사후조치
+  clientCommunication: text("client_communication"),
+  followUpActions: text("follow_up_actions"),
+  
+  // 섹션 6: 회계 및 비용정산
+  financialSettlement: text("financial_settlement"),
   totalCost: integer("total_cost"),
-  nextActions: text("next_actions"),
+  
+  // 섹션 7: 사건 처리평가(내부용)
+  internalEvaluation: text("internal_evaluation"),
+  
+  // 섹션 8: 첨부 서류목록
+  attachmentsList: text("attachments_list"),
+  
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
