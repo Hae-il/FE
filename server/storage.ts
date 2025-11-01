@@ -12,8 +12,6 @@ import {
   type InsertConsultationNote,
   type ConsultationFile,
   type InsertConsultationFile,
-  type CaseLitigationDocument,
-  type InsertCaseLitigationDocument,
   type Engagement,
   type InsertEngagement,
   type Settlement,
@@ -52,14 +50,6 @@ export interface IStorage {
   createConsultationFile(file: InsertConsultationFile): Promise<ConsultationFile>;
   deleteConsultationFile(id: string): Promise<boolean>;
   
-  updateCaseComplaint(id: string, complaintData: string): Promise<Case | undefined>;
-  updateCaseProgressResults(id: string, progressResults: string): Promise<Case | undefined>;
-  updateCaseClosureReport(id: string, closureReportData: string): Promise<Case | undefined>;
-  
-  getCaseLitigationDocuments(caseId: string): Promise<CaseLitigationDocument[]>;
-  createCaseLitigationDocument(document: InsertCaseLitigationDocument): Promise<CaseLitigationDocument>;
-  deleteCaseLitigationDocument(id: string): Promise<boolean>;
-  
   getEngagements(): Promise<Engagement[]>;
   getEngagement(id: string): Promise<Engagement | undefined>;
   createEngagement(engagement: InsertEngagement): Promise<Engagement>;
@@ -80,7 +70,6 @@ export class MemStorage implements IStorage {
   private consultations: Map<string, Consultation>;
   private consultationNotes: Map<string, ConsultationNote>;
   private consultationFiles: Map<string, ConsultationFile>;
-  private caseLitigationDocuments: Map<string, CaseLitigationDocument>;
   private engagements: Map<string, Engagement>;
   private settlements: Map<string, Settlement>;
 
@@ -91,7 +80,6 @@ export class MemStorage implements IStorage {
     this.consultations = new Map();
     this.consultationNotes = new Map();
     this.consultationFiles = new Map();
-    this.caseLitigationDocuments = new Map();
     this.engagements = new Map();
     this.settlements = new Map();
     this.seedData();
@@ -317,11 +305,6 @@ export class MemStorage implements IStorage {
         legalIssues: "1) 과실비율: 가해자 100% vs 피해자 0% (블랙박스 영상 근거)\n2) 손해배상 범위: 차량 수리비, 치료비, 휴업손해, 위자료 산정\n3) 보험사 합의 금액의 적정성 검토",
         nextAction: "변호사 배정 필요",
         nextActionDate: new Date("2025-11-08T10:00:00"),
-        progressResults: null,
-        complaintData: null,
-        complaintCreatedAt: null,
-        closureReportData: null,
-        closureReportCreatedAt: null,
         createdAt: new Date("2025-11-01T09:00:00"),
       },
       {
@@ -340,11 +323,6 @@ export class MemStorage implements IStorage {
         legalIssues: "1) 과실비율: 운전자의 보행자 보호 의무 위반\n2) 손해배상: 치료비, 입원비, 수술비, 장기 휴업손해, 위자료\n3) 후유장해 발생 가능성 및 추가 보상",
         nextAction: "사건 검토 후 배정",
         nextActionDate: new Date("2025-11-09T14:00:00"),
-        progressResults: null,
-        complaintData: null,
-        complaintCreatedAt: null,
-        closureReportData: null,
-        closureReportCreatedAt: null,
         createdAt: new Date("2025-11-02T11:00:00"),
       },
       {
@@ -363,11 +341,6 @@ export class MemStorage implements IStorage {
         legalIssues: "1) 신호 위반에 따른 과실 인정\n2) 오토바이 전손에 따른 재산 피해\n3) 장기 휴업에 따른 소득 손실 보상",
         nextAction: "초기 상담 일정 조율",
         nextActionDate: new Date("2025-11-10T10:00:00"),
-        progressResults: null,
-        complaintData: null,
-        complaintCreatedAt: null,
-        closureReportData: null,
-        closureReportCreatedAt: null,
         createdAt: new Date("2025-11-03T10:00:00"),
       },
       {
@@ -386,11 +359,6 @@ export class MemStorage implements IStorage {
         legalIssues: "1) 주차장 내 보행자 보호 의무\n2) 후진 시 안전 확인 의무 위반\n3) 치료비 및 휴업손해 산정",
         nextAction: "사고 현장 조사",
         nextActionDate: new Date("2025-11-11T09:00:00"),
-        progressResults: null,
-        complaintData: null,
-        complaintCreatedAt: null,
-        closureReportData: null,
-        closureReportCreatedAt: null,
         createdAt: new Date("2025-11-03T15:00:00"),
       },
       {
@@ -409,11 +377,6 @@ export class MemStorage implements IStorage {
         legalIssues: "1) 연쇄 추돌 사고의 과실 배분\n2) 복수 가해자의 책임 범위\n3) 차량 수리비 및 치료비 청구",
         nextAction: "보험사 협상",
         nextActionDate: new Date("2025-11-12T14:00:00"),
-        progressResults: "2025-11-05: 보험사 1차 협상 진행, 과실 비율 협의 중\n2025-11-08: 의뢰인 치료 종결, 진단서 확보",
-        complaintData: null,
-        complaintCreatedAt: null,
-        closureReportData: null,
-        closureReportCreatedAt: null,
         createdAt: new Date("2025-10-28T09:00:00"),
       },
       {
@@ -432,11 +395,6 @@ export class MemStorage implements IStorage {
         legalIssues: "1) 주정차 차량 출발 시 안전 의무\n2) 보행자 우선 원칙\n3) 치료비 및 후유장해 보상",
         nextAction: "재판 준비",
         nextActionDate: new Date("2025-11-15T10:00:00"),
-        progressResults: "2025-10-28: 소장 작성 및 제출\n2025-11-01: 첫 번째 변론 기일 지정",
-        complaintData: null,
-        complaintCreatedAt: null,
-        closureReportData: null,
-        closureReportCreatedAt: null,
         createdAt: new Date("2025-10-25T11:00:00"),
       },
       {
@@ -455,11 +413,6 @@ export class MemStorage implements IStorage {
         legalIssues: "1) 교차로 통행 우선권\n2) 오토바이 수리비 및 치료비\n3) 장기 치료에 따른 휴업 손해",
         nextAction: "증거 자료 수집",
         nextActionDate: new Date("2025-11-13T11:00:00"),
-        progressResults: "2025-11-02: 블랙박스 영상 확보\n2025-11-06: 사고 조사 보고서 입수",
-        complaintData: null,
-        complaintCreatedAt: null,
-        closureReportData: null,
-        closureReportCreatedAt: null,
         createdAt: new Date("2025-10-30T14:00:00"),
       },
       {
@@ -478,11 +431,6 @@ export class MemStorage implements IStorage {
         legalIssues: "합의 완료",
         nextAction: null,
         nextActionDate: null,
-        progressResults: "2025-09-20: 보험사와 합의 완료\n2025-10-05: 합의금 전액 수령",
-        complaintData: null,
-        complaintCreatedAt: null,
-        closureReportData: "사건이 원만하게 합의로 종결되었습니다. 보험사로부터 합의금 2,500만원을 수령하였으며, 의뢰인의 치료비 및 차량 수리비가 모두 보상되었습니다.",
-        closureReportCreatedAt: new Date("2025-10-05T14:00:00"),
         createdAt: new Date("2025-09-15T09:00:00"),
       },
       {
@@ -501,11 +449,6 @@ export class MemStorage implements IStorage {
         legalIssues: "합의 완료",
         nextAction: null,
         nextActionDate: null,
-        progressResults: "2025-09-25: 치료 완료\n2025-10-10: 보험사 합의 완료",
-        complaintData: null,
-        complaintCreatedAt: null,
-        closureReportData: "의뢰인의 치료가 완료되어 후유장해가 없음을 확인하였고, 보험사와 합의금 1,800만원에 합의하여 성공적으로 사건을 종결하였습니다.",
-        closureReportCreatedAt: new Date("2025-10-10T16:00:00"),
         createdAt: new Date("2025-09-20T10:00:00"),
       },
     ];
@@ -561,11 +504,6 @@ export class MemStorage implements IStorage {
       legalIssues: caseData.legalIssues ?? null,
       nextAction: caseData.nextAction ?? null,
       nextActionDate: caseData.nextActionDate ?? null,
-      progressResults: caseData.progressResults ?? null,
-      complaintData: caseData.complaintData ?? null,
-      complaintCreatedAt: caseData.complaintCreatedAt ?? null,
-      closureReportData: caseData.closureReportData ?? null,
-      closureReportCreatedAt: caseData.closureReportCreatedAt ?? null,
       createdAt: new Date(),
     };
     this.cases.set(id, newCase);
@@ -775,58 +713,6 @@ export class MemStorage implements IStorage {
 
   async deleteConsultationFile(id: string): Promise<boolean> {
     return this.consultationFiles.delete(id);
-  }
-
-  async updateCaseComplaint(id: string, complaintData: string): Promise<Case | undefined> {
-    const caseItem = this.cases.get(id);
-    if (!caseItem) return undefined;
-    
-    caseItem.complaintData = complaintData;
-    caseItem.complaintCreatedAt = new Date();
-    this.cases.set(id, caseItem);
-    return caseItem;
-  }
-
-  async updateCaseProgressResults(id: string, progressResults: string): Promise<Case | undefined> {
-    const caseItem = this.cases.get(id);
-    if (!caseItem) return undefined;
-    
-    caseItem.progressResults = progressResults;
-    this.cases.set(id, caseItem);
-    return caseItem;
-  }
-
-  async updateCaseClosureReport(id: string, closureReportData: string): Promise<Case | undefined> {
-    const caseItem = this.cases.get(id);
-    if (!caseItem) return undefined;
-    
-    caseItem.closureReportData = closureReportData;
-    caseItem.closureReportCreatedAt = new Date();
-    this.cases.set(id, caseItem);
-    return caseItem;
-  }
-
-  async getCaseLitigationDocuments(caseId: string): Promise<CaseLitigationDocument[]> {
-    return Array.from(this.caseLitigationDocuments.values())
-      .filter(doc => doc.caseId === caseId)
-      .sort((a, b) => b.uploadedAt!.getTime() - a.uploadedAt!.getTime());
-  }
-
-  async createCaseLitigationDocument(document: InsertCaseLitigationDocument): Promise<CaseLitigationDocument> {
-    const id = randomUUID();
-    const newDocument: CaseLitigationDocument = {
-      ...document,
-      id,
-      fileSize: document.fileSize ?? null,
-      description: document.description ?? null,
-      uploadedAt: new Date(),
-    };
-    this.caseLitigationDocuments.set(id, newDocument);
-    return newDocument;
-  }
-
-  async deleteCaseLitigationDocument(id: string): Promise<boolean> {
-    return this.caseLitigationDocuments.delete(id);
   }
 
   async getEngagements(): Promise<Engagement[]> {
