@@ -29,6 +29,9 @@ export interface IStorage {
   createCase(caseData: InsertCase): Promise<Case>;
   updateCaseStatus(id: string, status: string): Promise<Case | undefined>;
   updateCase(id: string, updates: Partial<InsertCase>): Promise<Case | undefined>;
+  assignCaseToAttorney(id: string, attorney: string): Promise<Case | undefined>;
+  approveAssignment(id: string): Promise<Case | undefined>;
+  rejectAssignment(id: string): Promise<Case | undefined>;
   
   getConsultationReservations(): Promise<ConsultationReservation[]>;
   getConsultationReservation(id: string): Promise<ConsultationReservation | undefined>;
@@ -289,10 +292,17 @@ export class MemStorage implements IStorage {
       {
         id: "case-1",
         caseNumber: "2024-101",
+        caseName: "홍길동 교통사고 사건",
         clientName: "홍길동",
         caseType: "차량 대 차량 사고",
         status: "미배정",
-        assignedAttorney: "미배정",
+        assignedAttorney: null,
+        requestedAttorney: null,
+        opponentInfo: "김철수 (가해자), 현대해상 보험 가입",
+        engagementDate: new Date("2025-11-01T09:00:00"),
+        consultationContent: "상담 변호사: 박변호사. 교통사고 발생 후 목과 허리 통증으로 병원 치료 중. 상대방 과실 80% 주장. 보험사와의 합의 과정에서 법적 조력 필요.",
+        caseBackground: "2025년 10월 25일 서울 강남구 테헤란로 교차로에서 신호 대기 중 후방 추돌 사고 발생. 피해 차량(의뢰인): 2023년식 K5, 가해 차량: 2021년식 소나타. 사고 당시 가해자가 스마트폰 사용 중이었으며, 블랙박스 영상 확보. 의뢰인은 사고 직후 목과 허리 통증으로 인근 병원 방문, 경추 및 요추 염좌 진단. 현재까지 2주간 물리치료 진행 중. 차량 수리비 약 350만원 산정.",
+        legalIssues: "1) 과실비율: 가해자 100% vs 피해자 0% (블랙박스 영상 근거)\n2) 손해배상 범위: 차량 수리비, 치료비, 휴업손해, 위자료 산정\n3) 보험사 합의 금액의 적정성 검토",
         nextAction: "변호사 배정 필요",
         nextActionDate: new Date("2025-11-08T10:00:00"),
         createdAt: new Date("2025-11-01T09:00:00"),
@@ -300,10 +310,17 @@ export class MemStorage implements IStorage {
       {
         id: "case-2",
         caseNumber: "2024-102",
+        caseName: "김서연 보행자 사고 손해배상",
         clientName: "김서연",
         caseType: "보행자 사고",
         status: "미배정",
-        assignedAttorney: "미배정",
+        assignedAttorney: null,
+        requestedAttorney: null,
+        opponentInfo: "이영수 (운전자), 삼성화재 보험 가입",
+        engagementDate: new Date("2025-11-02T11:00:00"),
+        consultationContent: "상담 변호사: 김변호사. 횡단보도를 건너던 중 우회전 차량에 의해 사고 발생. 우측 다리 골절로 수술 진행. 향후 6개월 이상 치료 예상.",
+        caseBackground: "2025년 10월 28일 오후 6시경 서울 송파구 잠실역 인근 횡단보도에서 보행 신호에 따라 건너던 중 우회전하는 SUV 차량에 충격. 의뢰인은 우측 경골 골절 진단을 받아 응급 수술 시행. 현재 입원 치료 중이며, 향후 재활 치료 필요. 사고 현장 CCTV 영상 확보. 의뢰인은 프리랜서 디자이너로 활동 중이었으나 사고로 인해 업무 중단 상태.",
+        legalIssues: "1) 과실비율: 운전자의 보행자 보호 의무 위반\n2) 손해배상: 치료비, 입원비, 수술비, 장기 휴업손해, 위자료\n3) 후유장해 발생 가능성 및 추가 보상",
         nextAction: "사건 검토 후 배정",
         nextActionDate: new Date("2025-11-09T14:00:00"),
         createdAt: new Date("2025-11-02T11:00:00"),
@@ -311,10 +328,17 @@ export class MemStorage implements IStorage {
       {
         id: "case-3",
         caseNumber: "2024-103",
+        caseName: "이준호 오토바이 사고 소송",
         clientName: "이준호",
         caseType: "오토바이 사고",
         status: "요청됨",
-        assignedAttorney: "김변호사",
+        assignedAttorney: null,
+        requestedAttorney: "김변호사",
+        opponentInfo: "박민수 (승용차 운전자), DB손해보험 가입",
+        engagementDate: new Date("2025-11-03T10:00:00"),
+        consultationContent: "상담 변호사: 이변호사. 배달 업무 중 교차로에서 승용차와 충돌. 왼쪽 어깨 골절 및 오토바이 전손. 보험사 합의 금액 불만족.",
+        caseBackground: "2025년 10월 30일 저녁 배달 업무 중 서울 마포구 교차로에서 신호 위반 차량과 충돌. 의뢰인은 왼쪽 어깨 골절로 수술 받음. 오토바이는 전손 처리. 가해 차량 운전자는 신호 위반 인정하나 보험사는 과실 30%를 주장. 의뢰인은 배달 라이더로 생계 유지 중이었으나 사고로 3개월 이상 업무 불가 상태.",
+        legalIssues: "1) 신호 위반에 따른 과실 인정\n2) 오토바이 전손에 따른 재산 피해\n3) 장기 휴업에 따른 소득 손실 보상",
         nextAction: "초기 상담 일정 조율",
         nextActionDate: new Date("2025-11-10T10:00:00"),
         createdAt: new Date("2025-11-03T10:00:00"),
@@ -322,10 +346,17 @@ export class MemStorage implements IStorage {
       {
         id: "case-4",
         caseNumber: "2024-104",
+        caseName: "박지은 차대보행자 사고",
         clientName: "박지은",
         caseType: "차량 대 보행자 사고",
         status: "요청됨",
-        assignedAttorney: "박변호사",
+        assignedAttorney: null,
+        requestedAttorney: "박변호사",
+        opponentInfo: "정수영 (운전자), 메리츠화재 보험 가입",
+        engagementDate: new Date("2025-11-03T15:00:00"),
+        consultationContent: "상담 변호사: 박변호사. 주차장에서 후진하는 차량에 부딪혀 허리 부상. 보험사 과실 분쟁 중.",
+        caseBackground: "2025년 10월 31일 아파트 지하 주차장에서 보행 중 후진하는 차량에 충격당함. 요추 염좌 진단받고 치료 중. 가해자는 보행자를 보지 못했다고 진술. 주차장 CCTV로 사고 경위 확인 가능.",
+        legalIssues: "1) 주차장 내 보행자 보호 의무\n2) 후진 시 안전 확인 의무 위반\n3) 치료비 및 휴업손해 산정",
         nextAction: "사고 현장 조사",
         nextActionDate: new Date("2025-11-11T09:00:00"),
         createdAt: new Date("2025-11-03T15:00:00"),
@@ -333,10 +364,17 @@ export class MemStorage implements IStorage {
       {
         id: "case-5",
         caseNumber: "2024-105",
+        caseName: "정우진 추돌 사고 배상",
         clientName: "정우진",
         caseType: "차량 대 차량 사고",
         status: "진행중",
         assignedAttorney: "김변호사",
+        requestedAttorney: null,
+        opponentInfo: "최영희 (가해자), 현대해상 보험",
+        engagementDate: new Date("2025-10-28T09:00:00"),
+        consultationContent: "상담 완료 후 사건 진행 중",
+        caseBackground: "고속도로 정체 구간에서 연쇄 추돌 사고 발생. 앞차량과의 간격 미확보로 인한 3중 추돌.",
+        legalIssues: "1) 연쇄 추돌 사고의 과실 배분\n2) 복수 가해자의 책임 범위\n3) 차량 수리비 및 치료비 청구",
         nextAction: "보험사 협상",
         nextActionDate: new Date("2025-11-12T14:00:00"),
         createdAt: new Date("2025-10-28T09:00:00"),
@@ -344,10 +382,17 @@ export class MemStorage implements IStorage {
       {
         id: "case-6",
         caseNumber: "2024-106",
+        caseName: "최민지 보행자 사고 소송",
         clientName: "최민지",
         caseType: "보행자 사고",
         status: "진행중",
         assignedAttorney: "이변호사",
+        requestedAttorney: null,
+        opponentInfo: "강동호 (운전자), KB손해보험",
+        engagementDate: new Date("2025-10-25T11:00:00"),
+        consultationContent: "상담 완료 후 사건 진행 중",
+        caseBackground: "인도 보행 중 주차 차량이 갑자기 출발하며 충돌. 우측 발목 골절 진단.",
+        legalIssues: "1) 주정차 차량 출발 시 안전 의무\n2) 보행자 우선 원칙\n3) 치료비 및 후유장해 보상",
         nextAction: "재판 준비",
         nextActionDate: new Date("2025-11-15T10:00:00"),
         createdAt: new Date("2025-10-25T11:00:00"),
@@ -355,10 +400,17 @@ export class MemStorage implements IStorage {
       {
         id: "case-7",
         caseNumber: "2024-107",
+        caseName: "강태현 오토바이 사고",
         clientName: "강태현",
         caseType: "오토바이 사고",
         status: "진행중",
         assignedAttorney: "박변호사",
+        requestedAttorney: null,
+        opponentInfo: "윤지호 (차량 운전자), 롯데손해보험",
+        engagementDate: new Date("2025-10-30T14:00:00"),
+        consultationContent: "상담 완료 후 사건 진행 중",
+        caseBackground: "교차로 좌회전 중 직진 차량과 충돌. 다리 골절 및 오토바이 반파.",
+        legalIssues: "1) 교차로 통행 우선권\n2) 오토바이 수리비 및 치료비\n3) 장기 치료에 따른 휴업 손해",
         nextAction: "증거 자료 수집",
         nextActionDate: new Date("2025-11-13T11:00:00"),
         createdAt: new Date("2025-10-30T14:00:00"),
@@ -366,10 +418,17 @@ export class MemStorage implements IStorage {
       {
         id: "case-8",
         caseNumber: "2024-108",
+        caseName: "윤서아 사고 합의 완료",
         clientName: "윤서아",
         caseType: "차량 대 차량 사고",
         status: "완료",
         assignedAttorney: "김변호사",
+        requestedAttorney: null,
+        opponentInfo: "합의 완료",
+        engagementDate: new Date("2025-09-15T09:00:00"),
+        consultationContent: "합의금 수령 완료",
+        caseBackground: "측면 충돌 사고 발생, 보험사 협의 완료.",
+        legalIssues: "합의 완료",
         nextAction: null,
         nextActionDate: null,
         createdAt: new Date("2025-09-15T09:00:00"),
@@ -377,10 +436,17 @@ export class MemStorage implements IStorage {
       {
         id: "case-9",
         caseNumber: "2024-109",
+        caseName: "조현우 보행자 사고 종결",
         clientName: "조현우",
         caseType: "보행자 사고",
         status: "완료",
         assignedAttorney: "이변호사",
+        requestedAttorney: null,
+        opponentInfo: "합의 완료",
+        engagementDate: new Date("2025-09-20T10:00:00"),
+        consultationContent: "치료 완료 및 합의금 수령",
+        caseBackground: "횡단보도 사고, 치료 종결 후 합의.",
+        legalIssues: "합의 완료",
         nextAction: null,
         nextActionDate: null,
         createdAt: new Date("2025-09-20T10:00:00"),
@@ -429,6 +495,13 @@ export class MemStorage implements IStorage {
       ...caseData,
       status,
       id,
+      assignedAttorney: caseData.assignedAttorney ?? null,
+      requestedAttorney: caseData.requestedAttorney ?? null,
+      opponentInfo: caseData.opponentInfo ?? null,
+      engagementDate: caseData.engagementDate ?? null,
+      consultationContent: caseData.consultationContent ?? null,
+      caseBackground: caseData.caseBackground ?? null,
+      legalIssues: caseData.legalIssues ?? null,
       nextAction: caseData.nextAction ?? null,
       nextActionDate: caseData.nextActionDate ?? null,
       createdAt: new Date(),
@@ -465,6 +538,56 @@ export class MemStorage implements IStorage {
     };
     this.cases.set(id, updated);
     return updated;
+  }
+
+  async assignCaseToAttorney(id: string, attorney: string): Promise<Case | undefined> {
+    const caseItem = this.cases.get(id);
+    if (!caseItem) return undefined;
+    
+    // 미배정 사건만 배정 요청 가능
+    if (caseItem.status !== "미배정") {
+      throw new Error("Only unassigned cases can be assigned to attorneys");
+    }
+    
+    caseItem.requestedAttorney = attorney;
+    caseItem.status = "요청됨";
+    this.cases.set(id, caseItem);
+    return caseItem;
+  }
+
+  async approveAssignment(id: string): Promise<Case | undefined> {
+    const caseItem = this.cases.get(id);
+    if (!caseItem) return undefined;
+    
+    // 요청됨 상태의 사건만 승인 가능
+    if (caseItem.status !== "요청됨") {
+      throw new Error("Only requested cases can be approved");
+    }
+    
+    if (!caseItem.requestedAttorney) {
+      throw new Error("No attorney requested for this case");
+    }
+    
+    caseItem.assignedAttorney = caseItem.requestedAttorney;
+    caseItem.requestedAttorney = null;
+    caseItem.status = "진행중";
+    this.cases.set(id, caseItem);
+    return caseItem;
+  }
+
+  async rejectAssignment(id: string): Promise<Case | undefined> {
+    const caseItem = this.cases.get(id);
+    if (!caseItem) return undefined;
+    
+    // 요청됨 상태의 사건만 거절 가능
+    if (caseItem.status !== "요청됨") {
+      throw new Error("Only requested cases can be rejected");
+    }
+    
+    caseItem.requestedAttorney = null;
+    caseItem.status = "미배정";
+    this.cases.set(id, caseItem);
+    return caseItem;
   }
 
   async getConsultationReservations(): Promise<ConsultationReservation[]> {
