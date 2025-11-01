@@ -12,7 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Clock, CheckCircle2, AlertCircle, FileText } from "lucide-react";
+import { ArrowLeft, Clock, CheckCircle2, AlertCircle, FileText } from "lucide-react";
 import type { Case } from "@shared/schema";
 import { format } from "date-fns";
 
@@ -131,6 +131,20 @@ export default function CaseList() {
   return (
     <div className="flex-1 p-6 overflow-auto">
       <div className="max-w-7xl mx-auto space-y-6">
+        <div className="flex items-center gap-4">
+          <Link href="/dashboard">
+            <Button variant="ghost" size="icon" data-testid="button-back">
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+          </Link>
+          <div>
+            <h1 className="text-2xl font-bold" data-testid="heading-page-title">사건 관리</h1>
+            <p className="text-sm text-muted-foreground">
+              교통사고 사건을 상태별로 관리합니다
+            </p>
+          </div>
+        </div>
+
         <Tabs value={getDefaultTab()} className="w-full" data-testid="tabs-case-status">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="unassigned" data-testid="tab-unassigned">
