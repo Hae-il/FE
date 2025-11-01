@@ -6,7 +6,8 @@ import {
   CASE_STATUSES,
   insertComplaintSchema,
   insertCaseDocumentSchema,
-  insertCourtDateSchema
+  insertCourtDateSchema,
+  insertClosureReportSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -457,6 +458,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(404).json({ error: "Court date not found" });
     }
     res.json({ success: true });
+  });
+
+  // Closure Reports
+  app.get("/api/cases/:caseId/closure-report", async (req, res) => {
+    const report = await storage.getClosureReport(req.params.caseId);
+    if (!report) {
+      return res.status(404).json({ error: "Closure report not found" });
+    }
+    res.json(report);
+  });
+
+  app.post("/api/cases/:caseId/closure-report", async (req, res) => {
+    try {
+      const validated = insertClosureReportSchema.parse({
+        ...req.body,
+        caseId: req.params.caseId,
+      });
+      const report = await storage.createOrUpdateClosureReport(validated);
+      res.json(report);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid closure report data", details: error.errors });
+      }
+      throw error;
+    }
   });
 
   const httpServer = createServer(app);

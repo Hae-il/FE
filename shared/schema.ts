@@ -253,12 +253,32 @@ export const insertComplaintSchema = createInsertSchema(complaints).omit({
   updatedAt: true,
 });
 
+export const closureReports = pgTable("closure_reports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  caseId: varchar("case_id").notNull().unique(),
+  caseSummary: text("case_summary").notNull(),
+  progressHistory: text("progress_history").notNull(),
+  outcome: text("outcome").notNull(),
+  totalCost: integer("total_cost"),
+  nextActions: text("next_actions"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertCaseDocumentSchema = createInsertSchema(caseDocuments).omit({
   id: true,
   uploadedAt: true,
+});
+
+export const insertClosureReportSchema = createInsertSchema(closureReports).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
 export type InsertComplaint = z.infer<typeof insertComplaintSchema>;
 export type Complaint = typeof complaints.$inferSelect;
 export type InsertCaseDocument = z.infer<typeof insertCaseDocumentSchema>;
 export type CaseDocument = typeof caseDocuments.$inferSelect;
+export type InsertClosureReport = z.infer<typeof insertClosureReportSchema>;
+export type ClosureReport = typeof closureReports.$inferSelect;

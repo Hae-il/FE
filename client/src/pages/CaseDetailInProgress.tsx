@@ -8,15 +8,17 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, FileText, Upload, FileCheck } from "lucide-react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
-import type { Case, CourtDate, Complaint } from "@shared/schema";
+import type { Case, CourtDate, Complaint, ClosureReport } from "@shared/schema";
 import { ComplaintDialog } from "@/components/ComplaintDialog";
 import { DocumentUploadDialog } from "@/components/DocumentUploadDialog";
+import { ClosureReportDialog } from "@/components/ClosureReportDialog";
 
 export default function CaseDetailInProgress() {
   const params = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
   const [complaintDialogOpen, setComplaintDialogOpen] = useState(false);
   const [documentDialogOpen, setDocumentDialogOpen] = useState(false);
+  const [closureReportDialogOpen, setClosureReportDialogOpen] = useState(false);
 
   const { data: caseData, isLoading: isLoadingCase, error: caseError } = useQuery<Case>({
     queryKey: ["/api/cases", params?.id],
@@ -39,13 +41,25 @@ export default function CaseDetailInProgress() {
   const { data: existingComplaint } = useQuery<Complaint | null>({
     queryKey: ["/api/cases", params?.id, "complaint"],
     queryFn: async () => {
-      const response = await fetch(`/api/complaints?caseId=${params?.id}`);
+      const response = await fetch(`/api/cases/${params?.id}/complaint`);
       if (!response.ok) {
         if (response.status === 404) return null;
         throw new Error("Failed to fetch complaint");
       }
-      const complaints = await response.json();
-      return complaints[0] || null;
+      return response.json();
+    },
+    enabled: Boolean(params?.id),
+  });
+
+  const { data: existingClosureReport } = useQuery<ClosureReport | null>({
+    queryKey: ["/api/cases", params?.id, "closure-report"],
+    queryFn: async () => {
+      const response = await fetch(`/api/cases/${params?.id}/closure-report`);
+      if (!response.ok) {
+        if (response.status === 404) return null;
+        throw new Error("Failed to fetch closure report");
+      }
+      return response.json();
     },
     enabled: Boolean(params?.id),
   });
@@ -120,10 +134,11 @@ export default function CaseDetailInProgress() {
             <Button
               variant="default"
               className="flex-1"
+              onClick={() => setClosureReportDialogOpen(true)}
               data-testid="button-create-closure-report"
             >
               <FileCheck className="mr-2 h-4 w-4" />
-              종결보고서작성
+              {existingClosureReport ? "종결보고서 수정" : "종결보고서 작성"}
             </Button>
           </CardContent>
         </Card>
@@ -261,6 +276,16 @@ export default function CaseDetailInProgress() {
           open={documentDialogOpen}
           onOpenChange={setDocumentDialogOpen}
           caseId={params.id}
+        />
+      )}
+
+      {/* 종결보고서 작성 다이얼로그 */}
+      {params?.id && (
+        <ClosureReportDialog
+          open={closureReportDialogOpen}
+          onOpenChange={setClosureReportDialogOpen}
+          caseId={params.id}
+          existingReport={existingClosureReport || undefined}
         />
       )}
     </div>

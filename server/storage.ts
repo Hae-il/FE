@@ -21,7 +21,9 @@ import {
   type CaseDocument,
   type InsertCaseDocument,
   type CourtDate,
-  type InsertCourtDate
+  type InsertCourtDate,
+  type ClosureReport,
+  type InsertClosureReport
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -76,6 +78,9 @@ export interface IStorage {
   deleteCaseDocument(id: string): Promise<boolean>;
   
   getCourtDatesByCaseId(caseId: string): Promise<CourtDate[]>;
+  
+  getClosureReport(caseId: string): Promise<ClosureReport | undefined>;
+  createOrUpdateClosureReport(report: InsertClosureReport): Promise<ClosureReport>;
   createCourtDate(courtDate: InsertCourtDate): Promise<CourtDate>;
   deleteCourtDate(id: string): Promise<boolean>;
 }
@@ -91,6 +96,7 @@ export class MemStorage implements IStorage {
   private settlements: Map<string, Settlement>;
   private complaints: Map<string, Complaint>;
   private caseDocuments: Map<string, CaseDocument>;
+  private closureReports: Map<string, ClosureReport>;
   private courtDates: Map<string, CourtDate>;
 
   constructor() {
@@ -104,6 +110,7 @@ export class MemStorage implements IStorage {
     this.settlements = new Map();
     this.complaints = new Map();
     this.caseDocuments = new Map();
+    this.closureReports = new Map();
     this.courtDates = new Map();
     this.seedData();
   }
@@ -962,6 +969,36 @@ export class MemStorage implements IStorage {
 
   async deleteCourtDate(id: string): Promise<boolean> {
     return this.courtDates.delete(id);
+  }
+
+  async getClosureReport(caseId: string): Promise<ClosureReport | undefined> {
+    return Array.from(this.closureReports.values()).find(r => r.caseId === caseId);
+  }
+
+  async createOrUpdateClosureReport(report: InsertClosureReport): Promise<ClosureReport> {
+    const existing = await this.getClosureReport(report.caseId);
+    
+    if (existing) {
+      const updated: ClosureReport = {
+        ...existing,
+        ...report,
+        updatedAt: new Date(),
+      };
+      this.closureReports.set(existing.id, updated);
+      return updated;
+    }
+    
+    const id = randomUUID();
+    const newReport: ClosureReport = {
+      ...report,
+      id,
+      totalCost: report.totalCost ?? null,
+      nextActions: report.nextActions ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.closureReports.set(id, newReport);
+    return newReport;
   }
 }
 
