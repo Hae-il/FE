@@ -477,6 +477,52 @@ export class MemStorage implements IStorage {
     ];
 
     mockCases.forEach(c => this.cases.set(c.id, c));
+
+    // TODO: remove mock functionality - Seed mock court dates for in-progress cases
+    const mockCourtDates: CourtDate[] = [
+      {
+        id: "court-1",
+        caseId: "case-5",
+        date: new Date("2025-11-15T10:00:00"),
+        time: "10:00",
+        location: "서울중앙지방법원 3층 302호",
+        type: "1차 변론기일",
+      },
+      {
+        id: "court-2",
+        caseId: "case-5",
+        date: new Date("2025-12-05T14:00:00"),
+        time: "14:00",
+        location: "서울중앙지방법원 3층 302호",
+        type: "2차 변론기일",
+      },
+      {
+        id: "court-3",
+        caseId: "case-6",
+        date: new Date("2025-11-20T11:00:00"),
+        time: "11:00",
+        location: "서울동부지방법원 2층 205호",
+        type: "1차 변론기일",
+      },
+      {
+        id: "court-4",
+        caseId: "case-6",
+        date: new Date("2025-12-10T10:30:00"),
+        time: "10:30",
+        location: "서울동부지방법원 2층 205호",
+        type: "2차 변론기일",
+      },
+      {
+        id: "court-5",
+        caseId: "case-7",
+        date: new Date("2025-11-18T15:00:00"),
+        time: "15:00",
+        location: "서울서부지방법원 4층 405호",
+        type: "1차 변론기일",
+      },
+    ];
+
+    mockCourtDates.forEach(d => this.courtDates.set(d.id, d));
   }
 
   async getUser(id: string): Promise<User | undefined> {
