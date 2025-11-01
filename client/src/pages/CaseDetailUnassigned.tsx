@@ -34,7 +34,7 @@ export default function CaseDetailUnassigned() {
         title: "배정 요청 완료",
         description: "변호사에게 사건 배정을 요청했습니다.",
       });
-      setLocation("/cases/unassigned");
+      setLocation("/cases/requested");
     },
     onError: (error: Error) => {
       toast({
