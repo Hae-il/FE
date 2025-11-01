@@ -29,6 +29,11 @@ export const cases = pgTable("cases", {
   legalIssues: text("legal_issues"),
   nextAction: text("next_action"),
   nextActionDate: timestamp("next_action_date"),
+  progressResults: text("progress_results"),
+  complaintData: text("complaint_data"),
+  complaintCreatedAt: timestamp("complaint_created_at"),
+  closureReportData: text("closure_report_data"),
+  closureReportCreatedAt: timestamp("closure_report_created_at"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -134,6 +139,17 @@ export const consultationFiles = pgTable("consultation_files", {
   uploadedAt: timestamp("uploaded_at").defaultNow(),
 });
 
+export const caseLitigationDocuments = pgTable("case_litigation_documents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  caseId: varchar("case_id").notNull(),
+  documentType: text("document_type").notNull(),
+  fileName: text("file_name").notNull(),
+  fileUrl: text("file_url").notNull(),
+  fileSize: integer("file_size"),
+  description: text("description"),
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+});
+
 export const insertConsultationReservationSchema = createInsertSchema(consultationReservations).omit({
   id: true,
   createdAt: true,
@@ -154,6 +170,11 @@ export const insertConsultationFileSchema = createInsertSchema(consultationFiles
   uploadedAt: true,
 });
 
+export const insertCaseLitigationDocumentSchema = createInsertSchema(caseLitigationDocuments).omit({
+  id: true,
+  uploadedAt: true,
+});
+
 export type InsertConsultationReservation = z.infer<typeof insertConsultationReservationSchema>;
 export type ConsultationReservation = typeof consultationReservations.$inferSelect;
 export type InsertConsultation = z.infer<typeof insertConsultationSchema>;
@@ -162,6 +183,8 @@ export type InsertConsultationNote = z.infer<typeof insertConsultationNoteSchema
 export type ConsultationNote = typeof consultationNotes.$inferSelect;
 export type InsertConsultationFile = z.infer<typeof insertConsultationFileSchema>;
 export type ConsultationFile = typeof consultationFiles.$inferSelect;
+export type InsertCaseLitigationDocument = z.infer<typeof insertCaseLitigationDocumentSchema>;
+export type CaseLitigationDocument = typeof caseLitigationDocuments.$inferSelect;
 
 export const engagements = pgTable("engagements", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
