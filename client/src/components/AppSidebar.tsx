@@ -29,11 +29,6 @@ const menuItems = [
     icon: Home,
   },
   {
-    title: "사건 관리",
-    url: "/cases",
-    icon: Briefcase,
-  },
-  {
     title: "수임 관리",
     url: "/engagements",
     icon: FolderCheck,
@@ -80,6 +75,50 @@ export default function AppSidebar({ currentPath = "/", userName = "박지민", 
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+              
+              <Collapsible defaultOpen className="group/collapsible">
+                <SidebarMenuItem>
+                  <CollapsibleTrigger asChild>
+                    <SidebarMenuButton data-testid="button-case-menu">
+                      <Briefcase />
+                      <span>사건 관리</span>
+                      <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <SidebarMenuSub>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton asChild isActive={currentPath === '/cases/unassigned'} data-testid="link-cases-unassigned">
+                          <Link href="/cases/unassigned">
+                            <span>미배정사건</span>
+                          </Link>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton asChild isActive={currentPath === '/cases/requested'} data-testid="link-cases-requested">
+                          <Link href="/cases/requested">
+                            <span>요청된사건</span>
+                          </Link>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton asChild isActive={currentPath === '/cases/in-progress'} data-testid="link-cases-in-progress">
+                          <Link href="/cases/in-progress">
+                            <span>진행중인사건</span>
+                          </Link>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                      <SidebarMenuSubItem>
+                        <SidebarMenuSubButton asChild isActive={currentPath === '/cases/completed'} data-testid="link-cases-completed">
+                          <Link href="/cases/completed">
+                            <span>완료된사건</span>
+                          </Link>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                    </SidebarMenuSub>
+                  </CollapsibleContent>
+                </SidebarMenuItem>
+              </Collapsible>
               
               <Collapsible defaultOpen className="group/collapsible">
                 <SidebarMenuItem>

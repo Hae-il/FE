@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Login from "@/pages/Login";
 import Dashboard from "@/pages/Dashboard";
+import CaseList from "@/pages/CaseList";
 import ConsultationReservationList from "@/pages/ConsultationReservationList";
 import ConsultationReservationDetail from "@/pages/ConsultationReservationDetail";
 import ConsultationList from "@/pages/ConsultationList";
@@ -22,6 +23,10 @@ function Router() {
     <Switch>
       <Route path="/" component={Login} />
       <Route path="/dashboard" component={Dashboard} />
+      <Route path="/cases/unassigned" component={CaseList} />
+      <Route path="/cases/requested" component={CaseList} />
+      <Route path="/cases/in-progress" component={CaseList} />
+      <Route path="/cases/completed" component={CaseList} />
       <Route path="/consultation-reservations" component={ConsultationReservationList} />
       <Route path="/consultation-reservations/:id" component={ConsultationReservationDetail} />
       <Route path="/consultations" component={ConsultationList} />
