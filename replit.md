@@ -87,6 +87,13 @@ Preferred communication style: Simple, everyday language.
 - `GET/POST/PATCH /api/settlements` - Manage settlements
 - `POST /api/settlements/:id/document` - Create/update settlement document
 - `GET /api/settlements/:id/document` - Get settlement document data
+- `GET /api/cases/:id/complaint` - Get complaint document for a case
+- `POST /api/cases/:id/complaint` - Create/update complaint document
+- `GET /api/cases/:id/documents` - Get all case documents
+- `POST /api/cases/:id/documents` - Upload a case document
+- `DELETE /api/cases/:id/documents/:docId` - Delete a case document
+- `GET /api/cases/:id/closure-report` - Get closure report for a case
+- `POST /api/cases/:id/closure-report` - Create/update closure report
 
 **Data Layer**: Currently using an in-memory storage implementation (`MemStorage`) with interface-based design (`IStorage`) allowing easy swapping to PostgreSQL implementation. The storage layer abstracts:
 - User management
@@ -107,6 +114,9 @@ Preferred communication style: Simple, everyday language.
 - `consultations` - Active consultations being managed
 - `consultation_notes` - Attorney notes for consultations
 - `consultation_files` - Document attachments
+- `complaints` - Legal complaint documents for cases
+- `case_documents` - Document uploads for active cases
+- `closure_reports` - Comprehensive 8-section case closure reports
 
 ### Data Flow Patterns
 
@@ -153,6 +163,23 @@ The system uses strict validation with shared constants (`CASE_STATUSES` in `sha
 - Empty strings and invalid status values are rejected
 - Strict mode prevents extra fields in API requests
 - Both route and storage layers validate against the same 4 allowed statuses
+
+**In-Progress Case Detail Page**:
+For cases with "진행중" status, a comprehensive detail page provides:
+1. **Basic Information**: Case number, name, type, assigned attorney, client, opponent info, engagement date
+2. **Case Overview**: Consultation content, case background, legal issues
+3. **Case Progress**: Court schedule display and three main action dialogs:
+   - **Complaint Dialog**: 6-section form for drafting legal complaints (plaintiff/defendant info, claims, cause of action with incident details/damages/calculation/liability, evidence, attachments)
+   - **Document Upload Dialog**: Manage litigation documents with document type categorization and URL-based storage
+   - **Closure Report Dialog**: Comprehensive 8-section tabbed interface for case closure documentation:
+     - Section 1: Basic information (read-only, fetched from case data)
+     - Section 2: Case overview (background and legal issues summary)
+     - Section 3: Progress result (detailed case progression)
+     - Section 4: Judgment summary (result, key points, awarded amount, attachments)
+     - Section 5: Client communication and follow-up actions
+     - Section 6: Financial settlement and total cost
+     - Section 7: Internal evaluation (for firm review)
+     - Section 8: Attachments list
 
 **Optimistic Updates**: Mutations invalidate relevant query keys to trigger automatic refetches, ensuring UI consistency after state changes.
 
