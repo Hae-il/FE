@@ -77,6 +77,7 @@ export default function CaseList() {
                   <TableHead>다음 조치</TableHead>
                   <TableHead>조치 예정일</TableHead>
                   <TableHead>등록일</TableHead>
+                  <TableHead className="text-center">작업</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -92,7 +93,7 @@ export default function CaseList() {
                       {caseItem.caseType}
                     </TableCell>
                     <TableCell data-testid={`text-attorney-${caseItem.id}`}>
-                      {caseItem.assignedAttorney}
+                      {caseItem.assignedAttorney || "-"}
                     </TableCell>
                     <TableCell>
                       {getStatusBadge(caseItem.status)}
@@ -109,6 +110,13 @@ export default function CaseList() {
                       {caseItem.createdAt
                         ? format(new Date(caseItem.createdAt), "yyyy-MM-dd")
                         : "-"}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Link href={`/cases/${caseItem.status === "미배정" ? "unassigned" : caseItem.status === "요청됨" ? "requested" : caseItem.status === "진행중" ? "in-progress" : "completed"}/${caseItem.id}`}>
+                        <Button variant="outline" size="sm" data-testid={`button-view-case-${caseItem.id}`}>
+                          상세보기
+                        </Button>
+                      </Link>
                     </TableCell>
                   </TableRow>
                 ))}
