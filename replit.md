@@ -41,6 +41,10 @@ Preferred communication style: Simple, everyday language.
 - `/consultation-reservations/:id` - Detailed view for approving/rejecting requests
 - `/consultations` - List of active consultations
 - `/consultations/:id` - Detailed consultation management
+- `/cases/unassigned` - Unassigned cases (미배정사건)
+- `/cases/requested` - Requested cases (요청된사건)
+- `/cases/in-progress` - In-progress cases (진행중인사건)
+- `/cases/completed` - Completed cases (완료된사건)
 - `/engagements` - List of engagements (수임)
 - `/engagements/:id/create-contract` - Create engagement contract
 - `/engagements/:id/contract` - View engagement contract
@@ -68,6 +72,10 @@ Preferred communication style: Simple, everyday language.
 - `GET/PATCH /api/consultations` - Manage active consultations
 - `GET/POST /api/consultations/:id/note` - Consultation notes CRUD
 - `GET/POST/DELETE /api/consultations/:id/files` - File attachments
+- `GET/POST /api/cases` - List and create cases
+- `GET /api/cases/:id` - Get single case
+- `PATCH /api/cases/:id/status` - Update case status
+- `PATCH /api/cases/:id` - Update case details
 - `GET/POST/PATCH /api/engagements` - Manage engagements
 - `POST /api/engagements/:id/contract` - Create/update engagement contract
 - `GET /api/engagements/:id/contract` - Get engagement contract data
@@ -81,6 +89,7 @@ Preferred communication style: Simple, everyday language.
 - Consultations
 - Consultation notes
 - File attachments
+- Cases (사건) with status-based categorization
 - Engagements (수임) with contract management
 - Settlements (정산) with document management
 
@@ -103,6 +112,19 @@ Preferred communication style: Simple, everyday language.
 4. On approval: Reservation status → "승인됨", new Consultation record created with status "대기중"
 5. On rejection: Reservation status → "거절됨"
 6. Approved consultations appear in consultations list for ongoing management
+
+**Case Management Workflow**:
+Cases are categorized into exactly 4 status types, each displayed in a separate tab:
+1. **미배정사건 (Unassigned)** - Cases not yet assigned to an attorney
+2. **요청된사건 (Requested)** - Cases requested by clients or referred
+3. **진행중인사건 (In Progress)** - Active cases being handled
+4. **완료된사건 (Completed)** - Closed/finished cases
+
+The system uses strict validation with shared constants (`CASE_STATUSES` in `shared/schema.ts`) to ensure data integrity:
+- POST requests default to "미배정" status if not specified
+- Empty strings and invalid status values are rejected
+- Strict mode prevents extra fields in API requests
+- Both route and storage layers validate against the same 4 allowed statuses
 
 **Optimistic Updates**: Mutations invalidate relevant query keys to trigger automatic refetches, ensuring UI consistency after state changes.
 
