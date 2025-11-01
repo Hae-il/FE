@@ -10,11 +10,13 @@ import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import type { Case, CourtDate, Complaint } from "@shared/schema";
 import { ComplaintDialog } from "@/components/ComplaintDialog";
+import { DocumentUploadDialog } from "@/components/DocumentUploadDialog";
 
 export default function CaseDetailInProgress() {
   const params = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
   const [complaintDialogOpen, setComplaintDialogOpen] = useState(false);
+  const [documentDialogOpen, setDocumentDialogOpen] = useState(false);
 
   const { data: caseData, isLoading: isLoadingCase, error: caseError } = useQuery<Case>({
     queryKey: ["/api/cases", params?.id],
@@ -109,6 +111,7 @@ export default function CaseDetailInProgress() {
             <Button
               variant="default"
               className="flex-1"
+              onClick={() => setDocumentDialogOpen(true)}
               data-testid="button-upload-document"
             >
               <Upload className="mr-2 h-4 w-4" />
@@ -249,6 +252,15 @@ export default function CaseDetailInProgress() {
           onOpenChange={setComplaintDialogOpen}
           caseId={params.id}
           existingComplaint={existingComplaint || undefined}
+        />
+      )}
+
+      {/* 소송문서 업로드 다이얼로그 */}
+      {params?.id && (
+        <DocumentUploadDialog
+          open={documentDialogOpen}
+          onOpenChange={setDocumentDialogOpen}
+          caseId={params.id}
         />
       )}
     </div>
