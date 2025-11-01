@@ -41,10 +41,12 @@ Preferred communication style: Simple, everyday language.
 - `/consultation-reservations/:id` - Detailed view for approving/rejecting requests
 - `/consultations` - List of active consultations
 - `/consultations/:id` - Detailed consultation management
-- `/cases/unassigned` - Unassigned cases (미배정사건)
-- `/cases/requested` - Requested cases (요청된사건)
-- `/cases/in-progress` - In-progress cases (진행중인사건)
-- `/cases/completed` - Completed cases (완료된사건)
+- `/cases/unassigned` - Unassigned cases list (미배정사건)
+- `/cases/unassigned/:id` - Unassigned case detail with attorney assignment form
+- `/cases/requested` - Requested cases list (요청된사건)
+- `/cases/requested/:id` - Requested case detail with approve/reject buttons
+- `/cases/in-progress` - In-progress cases list (진행중인사건)
+- `/cases/completed` - Completed cases list (완료된사건)
 - `/engagements` - List of engagements (수임)
 - `/engagements/:id/create-contract` - Create engagement contract
 - `/engagements/:id/contract` - View engagement contract
@@ -76,6 +78,9 @@ Preferred communication style: Simple, everyday language.
 - `GET /api/cases/:id` - Get single case
 - `PATCH /api/cases/:id/status` - Update case status
 - `PATCH /api/cases/:id` - Update case details
+- `POST /api/cases/:id/assign` - Assign case to attorney (changes status to "요청됨")
+- `POST /api/cases/:id/approve-assignment` - Approve assignment (changes status to "진행중")
+- `POST /api/cases/:id/reject-assignment` - Reject assignment (changes status back to "미배정")
 - `GET/POST/PATCH /api/engagements` - Manage engagements
 - `POST /api/engagements/:id/contract` - Create/update engagement contract
 - `GET /api/engagements/:id/contract` - Get engagement contract data
@@ -116,9 +121,32 @@ Preferred communication style: Simple, everyday language.
 **Case Management Workflow**:
 Cases are categorized into exactly 4 status types, each displayed in a separate tab:
 1. **미배정사건 (Unassigned)** - Cases not yet assigned to an attorney
-2. **요청된사건 (Requested)** - Cases requested by clients or referred
+2. **요청된사건 (Requested)** - Cases where an attorney has requested assignment
 3. **진행중인사건 (In Progress)** - Active cases being handled
 4. **완료된사건 (Completed)** - Closed/finished cases
+
+**Case Assignment Workflow**:
+1. Unassigned case detail page displays comprehensive case information including:
+   - Basic info: case number, case name, client, opponent info, engagement date
+   - Consultation content from initial meeting
+   - Case background and legal issues
+2. User selects an attorney from dropdown and submits assignment request
+3. Case status changes from "미배정" → "요청됨", requestedAttorney field is set
+4. Requested case detail page shows the same case information plus:
+   - Requested attorney name
+   - Approve/Reject buttons for the assignment
+5. On approval: assignedAttorney is set from requestedAttorney, status → "진행중"
+6. On rejection: requestedAttorney is cleared, status returns to "미배정"
+
+**Case Schema**: Extended with detailed fields:
+- `caseName` - Descriptive case name
+- `opponentInfo` - Information about the opposing party
+- `engagementDate` - Date when case was taken on
+- `consultationContent` - Summary of initial consultation
+- `caseBackground` - Detailed background of the incident
+- `legalIssues` - Key legal points and disputes
+- `requestedAttorney` - Attorney who requested the case (used during "요청됨" status)
+- `assignedAttorney` - Attorney assigned to the case (set when approved to "진행중")
 
 The system uses strict validation with shared constants (`CASE_STATUSES` in `shared/schema.ts`) to ensure data integrity:
 - POST requests default to "미배정" status if not specified
