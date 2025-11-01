@@ -53,7 +53,9 @@ export default function AppSidebar({ currentPath = "/", userName = "박지민", 
 
   const handleSubMenuClick = (href: string) => {
     setLocation(href);
-    // 모바일에서는 사이드바를 닫지 않음
+    if (isMobile) {
+      setOpenMobile(false);
+    }
   };
 
   return (

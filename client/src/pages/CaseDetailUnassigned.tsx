@@ -227,9 +227,11 @@ export default function CaseDetailUnassigned() {
                     <SelectValue placeholder="변호사 선택" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="김변호사">김변호사</SelectItem>
-                    <SelectItem value="이변호사">이변호사</SelectItem>
-                    <SelectItem value="박변호사">박변호사</SelectItem>
+                    <SelectItem value="김민준">김민준</SelectItem>
+                    <SelectItem value="이서연">이서연</SelectItem>
+                    <SelectItem value="박지민">박지민</SelectItem>
+                    <SelectItem value="최유진">최유진</SelectItem>
+                    <SelectItem value="정도윤">정도윤</SelectItem>
                   </SelectContent>
                 </Select>
                 <Button

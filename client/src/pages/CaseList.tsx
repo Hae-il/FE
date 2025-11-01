@@ -1,8 +1,10 @@
+import type { CSSProperties } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -11,8 +13,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Clock, CheckCircle2, AlertCircle, FileText } from "lucide-react";
+import { Bell, Clock, CheckCircle2, AlertCircle, FileText } from "lucide-react";
+import AppSidebar from "@/components/AppSidebar";
+import ThemeToggle from "@/components/ThemeToggle";
 import type { Case } from "@shared/schema";
 import { format } from "date-fns";
 
@@ -128,56 +131,62 @@ export default function CaseList() {
     </Card>
   );
 
+  const getPageTitle = () => {
+    if (location.includes("/unassigned")) return "미배정사건";
+    if (location.includes("/requested")) return "요청된사건";
+    if (location.includes("/in-progress")) return "진행중인사건";
+    if (location.includes("/completed")) return "완료된사건";
+    return "사건 관리";
+  };
+
+  const getCurrentCases = () => {
+    if (location.includes("/unassigned")) return unassignedCases;
+    if (location.includes("/requested")) return requestedCases;
+    if (location.includes("/in-progress")) return inProgressCases;
+    if (location.includes("/completed")) return completedCases;
+    return [];
+  };
+
+  const getCurrentStatus = () => {
+    if (location.includes("/unassigned")) return "미배정";
+    if (location.includes("/requested")) return "요청됨";
+    if (location.includes("/in-progress")) return "진행중";
+    if (location.includes("/completed")) return "완료";
+    return "";
+  };
+
+  const style = {
+    "--sidebar-width": "16rem",
+  };
+
   return (
-    <div className="flex-1 p-6 overflow-auto">
-      <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex items-center gap-4">
-          <Link href="/dashboard">
-            <Button variant="ghost" size="icon" data-testid="button-back">
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-2xl font-bold" data-testid="heading-page-title">사건 관리</h1>
-            <p className="text-sm text-muted-foreground">
-              교통사고 사건을 상태별로 관리합니다
-            </p>
-          </div>
+    <SidebarProvider style={style as CSSProperties}>
+      <div className="flex h-screen w-full">
+        <AppSidebar currentPath={location} userName="박지민" userRole="변호사" />
+        <div className="flex flex-col flex-1 overflow-hidden">
+          <header className="flex items-center justify-between p-4 border-b border-border bg-background sticky top-0 z-10">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger data-testid="button-sidebar-toggle" />
+              <h1 className="text-xl font-semibold" data-testid="heading-page-title">{getPageTitle()}</h1>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="icon" className="relative" data-testid="button-notifications">
+                <Bell className="w-5 h-5" />
+                <Badge className="absolute -top-1 -right-1 w-5 h-5 flex items-center justify-center p-0 text-xs bg-destructive text-destructive-foreground">
+                  3
+                </Badge>
+              </Button>
+              <ThemeToggle />
+            </div>
+          </header>
+
+          <main className="flex-1 overflow-auto p-6">
+            <div className="max-w-7xl mx-auto">
+              <CaseTable cases={getCurrentCases()} status={getCurrentStatus()} />
+            </div>
+          </main>
         </div>
-
-        <Tabs value={getDefaultTab()} className="w-full" data-testid="tabs-case-status">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="unassigned" data-testid="tab-unassigned">
-              미배정사건 ({unassignedCases.length})
-            </TabsTrigger>
-            <TabsTrigger value="requested" data-testid="tab-requested">
-              요청된사건 ({requestedCases.length})
-            </TabsTrigger>
-            <TabsTrigger value="in-progress" data-testid="tab-in-progress">
-              진행중인사건 ({inProgressCases.length})
-            </TabsTrigger>
-            <TabsTrigger value="completed" data-testid="tab-completed">
-              완료된사건 ({completedCases.length})
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="unassigned" className="mt-6">
-            <CaseTable cases={unassignedCases} status="미배정" />
-          </TabsContent>
-
-          <TabsContent value="requested" className="mt-6">
-            <CaseTable cases={requestedCases} status="요청됨" />
-          </TabsContent>
-
-          <TabsContent value="in-progress" className="mt-6">
-            <CaseTable cases={inProgressCases} status="진행중" />
-          </TabsContent>
-
-          <TabsContent value="completed" className="mt-6">
-            <CaseTable cases={completedCases} status="완료" />
-          </TabsContent>
-        </Tabs>
       </div>
-    </div>
+    </SidebarProvider>
   );
 }
