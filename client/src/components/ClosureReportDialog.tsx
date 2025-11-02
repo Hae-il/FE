@@ -171,51 +171,6 @@ export function ClosureReportDialog({
     }
   };
 
-  const handleSaveAndClose = async () => {
-    const isValid = await form.trigger();
-    if (!isValid) return;
-
-    const data = form.getValues();
-    setIsSubmitting(true);
-    try {
-      await createOrUpdateReport.mutateAsync({
-        caseId,
-        caseBackground: data.caseBackground ?? null,
-        legalIssuesSummary: data.legalIssuesSummary ?? null,
-        progressResult: data.progressResult ?? null,
-        judgmentSummary: data.judgmentSummary ?? null,
-        judgmentKeyPoints: data.judgmentKeyPoints ?? null,
-        awardedAmount: data.awardedAmount ?? null,
-        judgmentAttachment: data.judgmentAttachment ?? null,
-        clientCommunication: data.clientCommunication ?? null,
-        followUpActions: data.followUpActions ?? null,
-        financialSettlement: data.financialSettlement ?? null,
-        totalCost: data.totalCost ?? null,
-        internalEvaluation: data.internalEvaluation ?? null,
-        attachmentsList: data.attachmentsList ?? null,
-      });
-      
-      // 종결보고서 저장 후 사건 상태를 "완료"로 변경
-      await apiRequest(`/api/cases/${caseId}/status`, "PATCH", { status: "완료" });
-      queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId] });
-      queryClient.invalidateQueries({ queryKey: ["/api/cases"] });
-      
-      toast({
-        title: "사건 완료 처리",
-        description: "종결보고서가 저장되고 사건이 완료 상태로 변경되었습니다.",
-      });
-      onOpenChange(false);
-    } catch (error) {
-      toast({
-        title: "오류",
-        description: "처리 중 오류가 발생했습니다.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
@@ -590,34 +545,13 @@ export function ClosureReportDialog({
               >
                 취소
               </Button>
-              {existingReport ? (
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  data-testid="button-submit-closure-report"
-                >
-                  {isSubmitting ? "저장 중..." : "수정"}
-                </Button>
-              ) : (
-                <>
-                  <Button
-                    type="submit"
-                    variant="outline"
-                    disabled={isSubmitting}
-                    data-testid="button-save-closure-report"
-                  >
-                    {isSubmitting ? "저장 중..." : "저장"}
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={handleSaveAndClose}
-                    disabled={isSubmitting}
-                    data-testid="button-save-and-close-case"
-                  >
-                    {isSubmitting ? "처리 중..." : "저장 및 사건 완료"}
-                  </Button>
-                </>
-              )}
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                data-testid="button-submit-closure-report"
+              >
+                {isSubmitting ? "저장 중..." : existingReport ? "수정" : "작성 완료"}
+              </Button>
             </div>
           </form>
         </Form>
