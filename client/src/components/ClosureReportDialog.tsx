@@ -105,11 +105,11 @@ export function ClosureReportDialog({
           attachmentsList: existingReport.attachmentsList ?? "",
         });
       } else {
-        // 신규 작성 시: Section 2(사건개요)를 사건 상세 정보에서 자동으로 가져옴
+        // 신규 작성 시: Section 2(사건개요), Section 3(사건진행결과)를 사건 상세 정보에서 자동으로 가져옴
         form.reset({
           caseBackground: caseData?.caseBackground ?? "",
           legalIssuesSummary: caseData?.legalIssues ?? "",
-          progressResult: "",
+          progressResult: caseData?.consultationContent ?? "",
           judgmentSummary: "",
           judgmentKeyPoints: "",
           awardedAmount: undefined,
