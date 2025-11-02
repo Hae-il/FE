@@ -226,9 +226,6 @@ export default function CaseDetailRequested() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="bg-muted/50 p-4 rounded-md">
-              <div className="text-sm text-muted-foreground mb-2">
-                <strong>{caseItem.requestedAttorney}</strong> 변호사가 이 사건의 담당을 요청했습니다.
-              </div>
               <div className="text-sm text-muted-foreground">
                 배정을 승인하면 사건 상태가 "진행중"으로 변경되고, 거절하면 "미배정" 상태로 돌아갑니다.
               </div>
