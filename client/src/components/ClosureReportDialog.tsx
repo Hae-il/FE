@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { z } from "zod";
 import {
   Dialog,
@@ -52,6 +53,7 @@ export function ClosureReportDialog({
   existingReport,
 }: ClosureReportDialogProps) {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState("basic");
 
@@ -132,11 +134,14 @@ export function ClosureReportDialog({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId, "closure-report"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/cases"] }); // 사건 목록 갱신
       toast({
         title: existingReport ? "종결보고서 수정 완료" : "종결보고서 작성 완료",
-        description: "종결보고서가 성공적으로 저장되었습니다.",
+        description: "종결보고서가 성공적으로 저장되었습니다. 사건이 완료 처리되었습니다.",
       });
       onOpenChange(false);
+      // 완료된사건 목록으로 이동
+      setLocation("/cases/completed");
     },
     onError: (error: Error) => {
       toast({
@@ -146,6 +151,51 @@ export function ClosureReportDialog({
       });
     },
   });
+
+  const saveReport = useMutation({
+    mutationFn: async (data: InsertClosureReport) => {
+      return await apiRequest("POST", `/api/cases/${caseId}/closure-report`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId, "closure-report"] });
+      toast({
+        title: "임시 저장 완료",
+        description: "종결보고서가 임시 저장되었습니다.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "오류",
+        description: error.message || "임시 저장 중 오류가 발생했습니다.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSaveDraft = async () => {
+    const data = form.getValues();
+    setIsSubmitting(true);
+    try {
+      await saveReport.mutateAsync({
+        caseId,
+        caseBackground: data.caseBackground ?? null,
+        legalIssuesSummary: data.legalIssuesSummary ?? null,
+        progressResult: data.progressResult ?? null,
+        judgmentSummary: data.judgmentSummary ?? null,
+        judgmentKeyPoints: data.judgmentKeyPoints ?? null,
+        awardedAmount: data.awardedAmount ?? null,
+        judgmentAttachment: data.judgmentAttachment ?? null,
+        clientCommunication: data.clientCommunication ?? null,
+        followUpActions: data.followUpActions ?? null,
+        financialSettlement: data.financialSettlement ?? null,
+        totalCost: data.totalCost ?? null,
+        internalEvaluation: data.internalEvaluation ?? null,
+        attachmentsList: data.attachmentsList ?? null,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const onSubmit = async (data: ClosureReportFormData) => {
     setIsSubmitting(true);
@@ -535,7 +585,7 @@ export function ClosureReportDialog({
               </TabsContent>
             </Tabs>
 
-            <div className="flex justify-end gap-2 pt-6 border-t mt-6">
+            <div className="flex justify-between gap-2 pt-6 border-t mt-6">
               <Button
                 type="button"
                 variant="outline"
@@ -545,13 +595,24 @@ export function ClosureReportDialog({
               >
                 취소
               </Button>
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                data-testid="button-submit-closure-report"
-              >
-                {isSubmitting ? "저장 중..." : existingReport ? "수정" : "작성 완료"}
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={handleSaveDraft}
+                  disabled={isSubmitting}
+                  data-testid="button-save-draft"
+                >
+                  임시 저장
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  data-testid="button-submit-closure-report"
+                >
+                  {isSubmitting ? "저장 중..." : existingReport ? "수정하고 닫기" : "작성 완료"}
+                </Button>
+              </div>
             </div>
           </form>
         </Form>

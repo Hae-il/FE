@@ -8,7 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, FileText, Upload, FileCheck } from "lucide-react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
-import type { Case, CourtDate, Complaint, ClosureReport } from "@shared/schema";
+import type { Case, CourtDate, Complaint, ClosureReport, CaseDocument } from "@shared/schema";
 import { ComplaintDialog } from "@/components/ComplaintDialog";
 import { DocumentUploadDialog } from "@/components/DocumentUploadDialog";
 import { ClosureReportDialog } from "@/components/ClosureReportDialog";
@@ -58,6 +58,19 @@ export default function CaseDetailInProgress() {
       if (!response.ok) {
         if (response.status === 404) return null;
         throw new Error("Failed to fetch closure report");
+      }
+      return response.json();
+    },
+    enabled: Boolean(params?.id),
+  });
+
+  const { data: caseDocuments = [], isLoading: isLoadingDocuments } = useQuery<CaseDocument[]>({
+    queryKey: ["/api/cases", params?.id, "documents"],
+    queryFn: async () => {
+      const response = await fetch(`/api/case-documents?caseId=${params?.id}`);
+      if (!response.ok) {
+        if (response.status === 404) return [];
+        throw new Error("Failed to fetch documents");
       }
       return response.json();
     },
@@ -258,6 +271,119 @@ export default function CaseDetailInProgress() {
             )}
           </CardContent>
         </Card>
+
+        {/* 4. 작성된 소장 */}
+        {existingComplaint && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>소장</CardTitle>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setComplaintDialogOpen(true)}
+                  data-testid="button-edit-complaint"
+                >
+                  수정
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-2 gap-6">
+                <div>
+                  <div className="text-sm font-semibold text-muted-foreground mb-2">원고 (청구인)</div>
+                  <div className="space-y-1">
+                    <div><strong>성명:</strong> {existingComplaint.plaintiffName}</div>
+                    <div><strong>주민등록번호:</strong> {existingComplaint.plaintiffIdNumber}</div>
+                    <div><strong>주소:</strong> {existingComplaint.plaintiffAddress}</div>
+                    <div><strong>전화:</strong> {existingComplaint.plaintiffPhone}</div>
+                  </div>
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-muted-foreground mb-2">피고 (상대방)</div>
+                  <div className="space-y-1">
+                    <div><strong>성명:</strong> {existingComplaint.defendantName}</div>
+                    <div><strong>주민등록번호:</strong> {existingComplaint.defendantIdNumber}</div>
+                    <div><strong>주소:</strong> {existingComplaint.defendantAddress}</div>
+                    <div><strong>전화:</strong> {existingComplaint.defendantPhone}</div>
+                    {existingComplaint.defendantDeliveryAddress && (
+                      <div><strong>송달장소:</strong> {existingComplaint.defendantDeliveryAddress}</div>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <Separator />
+              <div>
+                <div className="text-sm font-semibold text-muted-foreground mb-2">청구 취지</div>
+                <div className="whitespace-pre-wrap bg-muted/50 p-4 rounded-md">
+                  {existingComplaint.claimDetails}
+                </div>
+              </div>
+              <Separator />
+              <div>
+                <div className="text-sm font-semibold text-muted-foreground mb-2">청구 금액</div>
+                <div className="font-medium text-lg">{existingComplaint.claimAmount}</div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* 5. 업로드된 소송문서 */}
+        {caseDocuments.length > 0 && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>소송문서</CardTitle>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setDocumentDialogOpen(true)}
+                  data-testid="button-manage-documents"
+                >
+                  관리
+                </Button>
+              </div>
+              <CardDescription>업로드된 소송 관련 문서 목록</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoadingDocuments ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  문서를 불러오는 중...
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {caseDocuments.map((doc) => (
+                    <div
+                      key={doc.id}
+                      className="flex items-center justify-between p-4 border rounded-lg hover-elevate"
+                      data-testid={`document-${doc.id}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <FileText className="h-5 w-5 text-muted-foreground" />
+                        <div>
+                          <div className="font-medium" data-testid={`document-name-${doc.id}`}>
+                            {doc.fileName}
+                          </div>
+                          <div className="text-sm text-muted-foreground">
+                            {doc.documentType} • {doc.fileSize ? `${(doc.fileSize / 1024).toFixed(1)} KB` : '-'}
+                          </div>
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => window.open(doc.fileUrl, '_blank')}
+                        data-testid={`button-view-document-${doc.id}`}
+                      >
+                        보기
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       {/* 소장 작성 다이얼로그 */}
