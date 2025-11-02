@@ -101,11 +101,7 @@ export function ComplaintDialog({
   // 임시 저장 (다이얼로그 열린 상태 유지)
   const saveComplaint = useMutation({
     mutationFn: async (data: ComplaintFormData) => {
-      if (existingComplaint) {
-        return await apiRequest("PATCH", `/api/complaints/${existingComplaint.id}`, data);
-      } else {
-        return await apiRequest("POST", "/api/complaints", { ...data, caseId });
-      }
+      return await apiRequest("POST", `/api/cases/${caseId}/complaint`, { ...data, caseId });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId, "complaint"] });
@@ -126,11 +122,7 @@ export function ComplaintDialog({
   // 작성 완료 (다이얼로그 닫음)
   const completeComplaint = useMutation({
     mutationFn: async (data: ComplaintFormData) => {
-      if (existingComplaint) {
-        return await apiRequest("PATCH", `/api/complaints/${existingComplaint.id}`, data);
-      } else {
-        return await apiRequest("POST", "/api/complaints", { ...data, caseId });
-      }
+      return await apiRequest("POST", `/api/cases/${caseId}/complaint`, { ...data, caseId });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId, "complaint"] });
