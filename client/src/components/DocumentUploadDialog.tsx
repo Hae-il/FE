@@ -43,7 +43,6 @@ interface DocumentUploadDialogProps {
 }
 
 const DOCUMENT_TYPES = [
-  "소장",
   "답변서",
   "준비서면",
   "증거자료",
@@ -93,9 +92,15 @@ export function DocumentUploadDialog({
       queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId, "documents"] });
       toast({
         title: "문서 업로드 완료",
-        description: "문서가 성공적으로 업로드되었습니다.",
+        description: "문서가 성공적으로 업로드되었습니다. 계속해서 문서를 추가하거나 삭제할 수 있습니다.",
       });
-      form.reset();
+      // 폼 초기화하여 다음 문서 업로드 준비
+      form.reset({
+        documentType: "",
+        fileName: "",
+        fileUrl: "",
+        fileSize: undefined,
+      });
     },
     onError: (error: Error) => {
       toast({

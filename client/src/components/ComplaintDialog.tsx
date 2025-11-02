@@ -98,64 +98,71 @@ export function ComplaintDialog({
     }
   }, [open, existingComplaint, form]);
 
-  const createComplaint = useMutation({
-    mutationFn: async (data: InsertComplaint) => {
-      return await apiRequest("POST", "/api/complaints", data);
+  // 임시 저장 (다이얼로그 열린 상태 유지)
+  const saveComplaint = useMutation({
+    mutationFn: async (data: ComplaintFormData) => {
+      if (existingComplaint) {
+        return await apiRequest("PATCH", `/api/complaints/${existingComplaint.id}`, data);
+      } else {
+        return await apiRequest("POST", "/api/complaints", { ...data, caseId });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId, "complaint"] });
       toast({
-        title: "소장 작성 완료",
-        description: "소장이 성공적으로 작성되었습니다.",
+        title: "임시 저장 완료",
+        description: "소장이 임시 저장되었습니다.",
       });
-      onOpenChange(false);
-      form.reset();
     },
     onError: (error: Error) => {
       toast({
         title: "오류",
-        description: error.message || "소장 작성 중 오류가 발생했습니다.",
+        description: error.message || "소장 저장 중 오류가 발생했습니다.",
         variant: "destructive",
       });
     },
   });
 
-  const updateComplaint = useMutation({
+  // 작성 완료 (다이얼로그 닫음)
+  const completeComplaint = useMutation({
     mutationFn: async (data: ComplaintFormData) => {
-      return await apiRequest(
-        "PATCH",
-        `/api/complaints/${existingComplaint?.id}`,
-        data
-      );
+      if (existingComplaint) {
+        return await apiRequest("PATCH", `/api/complaints/${existingComplaint.id}`, data);
+      } else {
+        return await apiRequest("POST", "/api/complaints", { ...data, caseId });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId, "complaint"] });
       toast({
-        title: "소장 수정 완료",
-        description: "소장이 성공적으로 수정되었습니다.",
+        title: existingComplaint ? "소장 수정 완료" : "소장 작성 완료",
+        description: existingComplaint ? "소장이 성공적으로 수정되었습니다." : "소장이 성공적으로 작성되었습니다.",
       });
       onOpenChange(false);
     },
     onError: (error: Error) => {
       toast({
         title: "오류",
-        description: error.message || "소장 수정 중 오류가 발생했습니다.",
+        description: error.message || "소장 저장 중 오류가 발생했습니다.",
         variant: "destructive",
       });
     },
   });
+
+  const handleSaveDraft = async () => {
+    setIsSubmitting(true);
+    try {
+      const values = form.getValues();
+      await saveComplaint.mutateAsync(values);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const onSubmit = async (data: ComplaintFormData) => {
     setIsSubmitting(true);
     try {
-      if (existingComplaint) {
-        await updateComplaint.mutateAsync(data);
-      } else {
-        await createComplaint.mutateAsync({
-          ...data,
-          caseId,
-        });
-      }
+      await completeComplaint.mutateAsync(data);
     } finally {
       setIsSubmitting(false);
     }
@@ -494,11 +501,20 @@ export function ComplaintDialog({
                 취소
               </Button>
               <Button
+                type="button"
+                variant="secondary"
+                onClick={handleSaveDraft}
+                disabled={isSubmitting}
+                data-testid="button-save-draft"
+              >
+                {isSubmitting ? "저장 중..." : "임시 저장"}
+              </Button>
+              <Button
                 type="submit"
                 disabled={isSubmitting}
                 data-testid="button-submit-complaint"
               >
-                {isSubmitting ? "저장 중..." : existingComplaint ? "수정" : "작성 완료"}
+                {isSubmitting ? "저장 중..." : existingComplaint ? "수정 완료" : "작성 완료"}
               </Button>
             </div>
           </form>
