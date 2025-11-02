@@ -105,9 +105,10 @@ export function ClosureReportDialog({
           attachmentsList: existingReport.attachmentsList ?? "",
         });
       } else {
+        // 신규 작성 시: Section 2(사건개요)를 사건 상세 정보에서 자동으로 가져옴
         form.reset({
-          caseBackground: "",
-          legalIssuesSummary: "",
+          caseBackground: caseData?.caseBackground ?? "",
+          legalIssuesSummary: caseData?.legalIssues ?? "",
           progressResult: "",
           judgmentSummary: "",
           judgmentKeyPoints: "",
@@ -123,7 +124,7 @@ export function ClosureReportDialog({
       }
       setActiveTab("basic");
     }
-  }, [open, existingReport, form]);
+  }, [open, existingReport, caseData, form]);
 
   const createOrUpdateReport = useMutation({
     mutationFn: async (data: InsertClosureReport) => {
