@@ -145,6 +145,7 @@ export default function CaseList() {
       </CardContent>
     </Card>
   );
+  }
 
   const getPageTitle = () => {
     if (location.includes("/unassigned")) return "미배정사건";

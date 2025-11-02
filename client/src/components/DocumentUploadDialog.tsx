@@ -71,7 +71,7 @@ export function DocumentUploadDialog({
   const { data: documents = [], isLoading } = useQuery<CaseDocument[]>({
     queryKey: ["/api/cases", caseId, "documents"],
     queryFn: async () => {
-      const response = await fetch(`/api/case-documents?caseId=${caseId}`);
+      const response = await fetch(`/api/cases/${caseId}/documents`);
       if (!response.ok) {
         if (response.status === 404) return [];
         throw new Error("Failed to fetch documents");
@@ -83,10 +83,7 @@ export function DocumentUploadDialog({
 
   const uploadDocument = useMutation({
     mutationFn: async (data: DocumentFormData) => {
-      return await apiRequest("POST", "/api/case-documents", {
-        ...data,
-        caseId,
-      });
+      return await apiRequest("POST", `/api/cases/${caseId}/documents`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId, "documents"] });
@@ -113,7 +110,7 @@ export function DocumentUploadDialog({
 
   const deleteDocument = useMutation({
     mutationFn: async (documentId: string) => {
-      return await apiRequest("DELETE", `/api/case-documents/${documentId}`);
+      return await apiRequest("DELETE", `/api/cases/documents/${documentId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId, "documents"] });

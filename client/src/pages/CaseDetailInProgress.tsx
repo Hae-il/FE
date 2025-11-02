@@ -67,7 +67,7 @@ export default function CaseDetailInProgress() {
   const { data: caseDocuments = [], isLoading: isLoadingDocuments } = useQuery<CaseDocument[]>({
     queryKey: ["/api/cases", params?.id, "documents"],
     queryFn: async () => {
-      const response = await fetch(`/api/case-documents?caseId=${params?.id}`);
+      const response = await fetch(`/api/cases/${params?.id}/documents`);
       if (!response.ok) {
         if (response.status === 404) return [];
         throw new Error("Failed to fetch documents");
