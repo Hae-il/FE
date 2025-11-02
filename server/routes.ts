@@ -476,6 +476,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         caseId: req.params.caseId,
       });
       const report = await storage.createOrUpdateClosureReport(validated);
+      
+      // 종결보고서 작성 시 사건 상태를 "완료"로 자동 업데이트
+      await storage.updateCaseStatus(req.params.caseId, "완료");
+      
       res.json(report);
     } catch (error) {
       if (error instanceof z.ZodError) {
