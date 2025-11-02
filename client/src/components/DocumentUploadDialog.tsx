@@ -84,7 +84,7 @@ export function DocumentUploadDialog({
 
   const uploadDocument = useMutation({
     mutationFn: async (data: DocumentFormData) => {
-      return await apiRequest("/api/case-documents", "POST", {
+      return await apiRequest("POST", "/api/case-documents", {
         ...data,
         caseId,
       });
@@ -108,7 +108,7 @@ export function DocumentUploadDialog({
 
   const deleteDocument = useMutation({
     mutationFn: async (documentId: string) => {
-      return await apiRequest(`/api/case-documents/${documentId}`, "DELETE");
+      return await apiRequest("DELETE", `/api/case-documents/${documentId}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId, "documents"] });

@@ -128,7 +128,7 @@ export function ClosureReportDialog({
 
   const createOrUpdateReport = useMutation({
     mutationFn: async (data: InsertClosureReport) => {
-      return await apiRequest(`/api/cases/${caseId}/closure-report`, "POST", data);
+      return await apiRequest("POST", `/api/cases/${caseId}/closure-report`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId, "closure-report"] });

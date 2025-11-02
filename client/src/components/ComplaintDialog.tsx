@@ -100,7 +100,7 @@ export function ComplaintDialog({
 
   const createComplaint = useMutation({
     mutationFn: async (data: InsertComplaint) => {
-      return await apiRequest("/api/complaints", "POST", data);
+      return await apiRequest("POST", "/api/complaints", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cases", caseId, "complaint"] });
@@ -123,8 +123,8 @@ export function ComplaintDialog({
   const updateComplaint = useMutation({
     mutationFn: async (data: ComplaintFormData) => {
       return await apiRequest(
-        `/api/complaints/${existingComplaint?.id}`,
         "PATCH",
+        `/api/complaints/${existingComplaint?.id}`,
         data
       );
     },
