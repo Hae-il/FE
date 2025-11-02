@@ -63,7 +63,7 @@ export default function ConsultationList() {
                           <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">의뢰인</th>
                           <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">사건번호</th>
                           <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">상담일</th>
-                          <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">상담변호사</th>
+                          <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">담당 변호사</th>
                           <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">상태</th>
                         </tr>
                       </thead>

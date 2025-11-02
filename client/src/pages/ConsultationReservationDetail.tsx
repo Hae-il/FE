@@ -99,7 +99,7 @@ export default function ConsultationReservationDetail() {
                     <p className="font-medium">{new Date(reservation.requestedDateTime).toLocaleString('ko-KR')}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">담당 상담변호사</p>
+                    <p className="text-sm text-muted-foreground mb-1">담당 변호사</p>
                     <p className="font-medium">{reservation.assignedAttorney}</p>
                   </div>
                   <div>

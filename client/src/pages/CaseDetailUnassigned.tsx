@@ -213,13 +213,13 @@ export default function CaseDetailUnassigned() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <User className="w-5 h-5" />
-              변호사 배정
+              변호사 배정 (사무장)
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
               <div className="text-sm text-muted-foreground mb-2">
-                이 사건을 담당할 변호사를 선택하세요
+                사무장이 이 사건을 담당할 변호사를 배정합니다
               </div>
               <div className="flex gap-3">
                 <Select value={selectedAttorney} onValueChange={setSelectedAttorney}>
