@@ -336,6 +336,7 @@ export class MemStorage implements IStorage {
         nextAction: "변호사 배정 필요",
         nextActionDate: new Date("2025-11-08T10:00:00"),
         createdAt: new Date("2025-11-01T09:00:00"),
+        completedDate: null,
       },
       {
         id: "case-2",
@@ -354,6 +355,7 @@ export class MemStorage implements IStorage {
         nextAction: "사건 검토 후 배정",
         nextActionDate: new Date("2025-11-09T14:00:00"),
         createdAt: new Date("2025-11-02T11:00:00"),
+        completedDate: null,
       },
       {
         id: "case-3",
@@ -372,6 +374,7 @@ export class MemStorage implements IStorage {
         nextAction: "초기 상담 일정 조율",
         nextActionDate: new Date("2025-11-10T10:00:00"),
         createdAt: new Date("2025-11-03T10:00:00"),
+        completedDate: null,
       },
       {
         id: "case-4",
@@ -390,6 +393,7 @@ export class MemStorage implements IStorage {
         nextAction: "사고 현장 조사",
         nextActionDate: new Date("2025-11-11T09:00:00"),
         createdAt: new Date("2025-11-03T15:00:00"),
+        completedDate: null,
       },
       {
         id: "case-5",
@@ -408,6 +412,7 @@ export class MemStorage implements IStorage {
         nextAction: "보험사 협상",
         nextActionDate: new Date("2025-11-12T14:00:00"),
         createdAt: new Date("2025-10-28T09:00:00"),
+        completedDate: null,
       },
       {
         id: "case-6",
@@ -426,6 +431,7 @@ export class MemStorage implements IStorage {
         nextAction: "재판 준비",
         nextActionDate: new Date("2025-11-15T10:00:00"),
         createdAt: new Date("2025-10-25T11:00:00"),
+        completedDate: null,
       },
       {
         id: "case-7",
@@ -444,6 +450,7 @@ export class MemStorage implements IStorage {
         nextAction: "증거 자료 수집",
         nextActionDate: new Date("2025-11-13T11:00:00"),
         createdAt: new Date("2025-10-30T14:00:00"),
+        completedDate: null,
       },
       {
         id: "case-8",
@@ -462,6 +469,7 @@ export class MemStorage implements IStorage {
         nextAction: null,
         nextActionDate: null,
         createdAt: new Date("2025-09-15T09:00:00"),
+        completedDate: new Date("2025-10-15T16:00:00"),
       },
       {
         id: "case-9",
@@ -480,6 +488,7 @@ export class MemStorage implements IStorage {
         nextAction: null,
         nextActionDate: null,
         createdAt: new Date("2025-09-20T10:00:00"),
+        completedDate: new Date("2025-10-20T14:30:00"),
       },
     ];
 
@@ -581,6 +590,7 @@ export class MemStorage implements IStorage {
       nextAction: caseData.nextAction ?? null,
       nextActionDate: caseData.nextActionDate ?? null,
       createdAt: new Date(),
+      completedDate: null,
     };
     this.cases.set(id, newCase);
     return newCase;
@@ -595,6 +605,12 @@ export class MemStorage implements IStorage {
     if (!caseItem) return undefined;
     
     caseItem.status = status;
+    
+    // 사건 상태가 "완료"로 변경될 때 완료일 설정
+    if (status === "완료" && !caseItem.completedDate) {
+      caseItem.completedDate = new Date();
+    }
+    
     this.cases.set(id, caseItem);
     return caseItem;
   }

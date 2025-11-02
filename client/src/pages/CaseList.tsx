@@ -58,71 +58,86 @@ export default function CaseList() {
     );
   };
 
-  const CaseTable = ({ cases, status }: { cases: Case[]; status: string }) => (
-    <Card>
-      <CardContent className="p-6">
-        {isLoading ? (
-          <div className="text-center py-8 text-muted-foreground">로딩 중...</div>
-        ) : cases.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            {status} 사건이 없습니다.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>사건번호</TableHead>
-                  <TableHead>의뢰인</TableHead>
-                  <TableHead>사건유형</TableHead>
-                  <TableHead>담당변호사</TableHead>
-                  <TableHead>상태</TableHead>
-                  <TableHead>다음 조치</TableHead>
-                  <TableHead>조치 예정일</TableHead>
-                  <TableHead>등록일</TableHead>
-                  <TableHead className="text-center">작업</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {cases.map((caseItem) => (
-                  <TableRow key={caseItem.id} data-testid={`row-case-${caseItem.id}`}>
-                    <TableCell className="font-medium" data-testid={`text-case-number-${caseItem.id}`}>
-                      {caseItem.caseNumber}
-                    </TableCell>
-                    <TableCell data-testid={`text-client-name-${caseItem.id}`}>
-                      {caseItem.clientName}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {caseItem.caseType}
-                    </TableCell>
-                    <TableCell data-testid={`text-attorney-${caseItem.id}`}>
-                      {caseItem.assignedAttorney || "-"}
-                    </TableCell>
-                    <TableCell>
-                      {getStatusBadge(caseItem.status)}
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
-                      {caseItem.nextAction || "-"}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {caseItem.nextActionDate
-                        ? format(new Date(caseItem.nextActionDate), "yyyy-MM-dd HH:mm")
-                        : "-"}
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
-                      {caseItem.createdAt
-                        ? format(new Date(caseItem.createdAt), "yyyy-MM-dd")
-                        : "-"}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <Link href={`/cases/${caseItem.status === "미배정" ? "unassigned" : caseItem.status === "요청됨" ? "requested" : caseItem.status === "진행중" ? "in-progress" : "completed"}/${caseItem.id}`}>
-                        <Button variant="outline" size="sm" data-testid={`button-view-case-${caseItem.id}`}>
-                          상세보기
-                        </Button>
-                      </Link>
-                    </TableCell>
+  const CaseTable = ({ cases, status }: { cases: Case[]; status: string }) => {
+    const isCompleted = status === "완료";
+    
+    return (
+      <Card>
+        <CardContent className="p-6">
+          {isLoading ? (
+            <div className="text-center py-8 text-muted-foreground">로딩 중...</div>
+          ) : cases.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              {status} 사건이 없습니다.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>사건번호</TableHead>
+                    <TableHead>의뢰인</TableHead>
+                    <TableHead>사건유형</TableHead>
+                    <TableHead>담당변호사</TableHead>
+                    <TableHead>상태</TableHead>
+                    {!isCompleted && <TableHead>다음 조치</TableHead>}
+                    {!isCompleted && <TableHead>조치 예정일</TableHead>}
+                    <TableHead>등록일</TableHead>
+                    {isCompleted && <TableHead>완료일</TableHead>}
+                    <TableHead className="text-center">작업</TableHead>
                   </TableRow>
-                ))}
+                </TableHeader>
+                <TableBody>
+                  {cases.map((caseItem) => (
+                    <TableRow key={caseItem.id} data-testid={`row-case-${caseItem.id}`}>
+                      <TableCell className="font-medium" data-testid={`text-case-number-${caseItem.id}`}>
+                        {caseItem.caseNumber}
+                      </TableCell>
+                      <TableCell data-testid={`text-client-name-${caseItem.id}`}>
+                        {caseItem.clientName}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {caseItem.caseType}
+                      </TableCell>
+                      <TableCell data-testid={`text-attorney-${caseItem.id}`}>
+                        {caseItem.assignedAttorney || "-"}
+                      </TableCell>
+                      <TableCell>
+                        {getStatusBadge(caseItem.status)}
+                      </TableCell>
+                      {!isCompleted && (
+                        <TableCell className="text-sm text-muted-foreground">
+                          {caseItem.nextAction || "-"}
+                        </TableCell>
+                      )}
+                      {!isCompleted && (
+                        <TableCell className="text-sm">
+                          {caseItem.nextActionDate
+                            ? format(new Date(caseItem.nextActionDate), "yyyy-MM-dd HH:mm")
+                            : "-"}
+                        </TableCell>
+                      )}
+                      <TableCell className="text-sm text-muted-foreground">
+                        {caseItem.createdAt
+                          ? format(new Date(caseItem.createdAt), "yyyy-MM-dd")
+                          : "-"}
+                      </TableCell>
+                      {isCompleted && (
+                        <TableCell className="text-sm text-muted-foreground">
+                          {caseItem.completedDate
+                            ? format(new Date(caseItem.completedDate), "yyyy-MM-dd")
+                            : "-"}
+                        </TableCell>
+                      )}
+                      <TableCell className="text-center">
+                        <Link href={`/cases/${caseItem.status === "미배정" ? "unassigned" : caseItem.status === "요청됨" ? "requested" : caseItem.status === "진행중" ? "in-progress" : "completed"}/${caseItem.id}`}>
+                          <Button variant="outline" size="sm" data-testid={`button-view-case-${caseItem.id}`}>
+                            상세보기
+                          </Button>
+                        </Link>
+                      </TableCell>
+                    </TableRow>
+                  ))}
               </TableBody>
             </Table>
           </div>

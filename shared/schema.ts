@@ -30,6 +30,7 @@ export const cases = pgTable("cases", {
   nextAction: text("next_action"),
   nextActionDate: timestamp("next_action_date"),
   createdAt: timestamp("created_at").defaultNow(),
+  completedDate: timestamp("completed_date"),
 });
 
 export const courtDates = pgTable("court_dates", {

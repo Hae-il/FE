@@ -194,7 +194,7 @@ export function DocumentUploadDialog({
                         <FormControl>
                           <Input
                             {...field}
-                            placeholder="예: 소장_2024.pdf"
+                            placeholder="예: 답변서_2024.pdf"
                             data-testid="input-file-name"
                           />
                         </FormControl>
