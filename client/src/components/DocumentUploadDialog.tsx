@@ -219,27 +219,6 @@ export function DocumentUploadDialog({
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="fileSize"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>파일 크기 (bytes)</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="number"
-                          value={field.value || ""}
-                          onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
-                          placeholder="예: 1024000"
-                          data-testid="input-file-size"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
                 <div className="flex justify-end">
                   <Button
                     type="submit"
